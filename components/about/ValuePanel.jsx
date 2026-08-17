@@ -13,13 +13,17 @@
 // honest way to ship hover-driven imagery — the alternative, four focusable rows
 // that navigate nowhere, buys tab stops and gives back nothing.
 //
-// The active row's hairline fills with ink left-to-right, and the photograph
-// wipes in on the same axis over the same duration — one gesture reading in two
-// places. The rule is the data-viz bar motif (DESIGN.md §6) doing interaction
-// work, and it keeps the lime accent out of this section entirely: lime means
-// "submit an RFQ" and nothing else. Inactive rows are never dimmed to signal
-// state — muted body copy is already at its AA floor and has nothing to give, so
-// the active row gains contrast instead (muted → ink).
+// WHICH ROW IS HOVERED IS CARRIED BY THE ROW ITSELF: its label and body step
+// olive → ink while the other three stay olive. An earlier pass signalled it with
+// the hairline above the row alone, which doesn't work — a rule sits equally
+// between the row above it and the row below it, so it reads as a divider that
+// moved rather than as a row that is active. Both ends of the type step are
+// pre-verified (--color-muted 5.3:1, --color-ink 19:1), so the rows that recede
+// stay comfortably inside AA rather than dimming out of it.
+// The hairline still fills with ink left-to-right as a supporting accent — the
+// data-viz bar motif (DESIGN.md §6) — on the same axis and over the same duration
+// as the photograph's wipe, so the two read as one gesture. Nothing here uses the
+// lime accent: lime means "submit an RFQ" and nothing else.
 //
 // Below `lg` there is no hover, so the section becomes four stacked pairs and
 // each photograph sits with the claim it illustrates.
@@ -36,7 +40,7 @@
 // media query, so gating each frame on `media` and pointing the bare <img> at a
 // 1x1 GIF means the set that isn't laid out costs nothing.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/ui/Reveal";
 
 // Panel width is 1fr of a 0.85fr/1fr split inside container-max, which works out
@@ -44,6 +48,15 @@ import Reveal from "@/components/ui/Reveal";
 // crop and only a 2x display pays for the 1400.
 const PANEL_MEDIA = "(min-width: 1024px)";
 const PANEL_SIZES = "48vw";
+
+// The stacked layout is split at 640 rather than served one file with a `sizes`
+// hint, because the two ends of that range want opposite things. A phone column
+// is ~360 CSS px and these buyers are often on a locked-down or slow site
+// network, so 640 (a real ~1.8x there) is the deliberate ceiling — `sizes` would
+// multiply by DPR and pull the 1000 down every time. A tablet column is 700-1000
+// CSS px, where 640 is an upscale, so it takes the 1000. Non-overlapping media,
+// narrowest first.
+const STACK_SMALL_MEDIA = "(max-width: 640px)";
 const STACK_MEDIA = "(max-width: 1023.98px)";
 
 // Transparent 1x1 GIF. The <img> that no <source> matches falls back to this, so
@@ -62,6 +75,41 @@ export default function ValuePanel({ title, lede, cells, id = "values" }) {
   const [{ active, under }, setFrame] = useState({ active: 0, under: 0 });
 
   const show = (i) => setFrame((f) => (i === f.active ? f : { active: i, under: f.active }));
+
+  // All four panel frames have to be in the browser BEFORE the first hover, and
+  // `loading="lazy"` cannot deliver that: it resolves per-image against the
+  // viewport, and the three frames waiting their turn are at opacity 0, which
+  // Chrome treats as not visible. Measured on a 2200px-tall viewport with the
+  // panel 750px below the fold: the showing frame was fetched and the other
+  // three were not — so the first hover would have started a cold download and
+  // wiped in on nothing.
+  // So proximity is decided once, for the panel as a whole, and then every frame
+  // is asked for at once. The observed element has no box below `lg` (the panel
+  // is display:none there), so this never fires on a phone and the stacked
+  // layout's own in-flow photographs keep their ordinary lazy behaviour.
+  const stage = useRef(null);
+  const [nearViewport, setNearViewport] = useState(false);
+
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      // Roughly one viewport of warning, so the frames are decoded by the time
+      // the panel is on screen and a hover never waits on the network.
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-x-gutter">
@@ -90,7 +138,8 @@ export default function ValuePanel({ title, lede, cells, id = "values" }) {
               onMouseEnter={() => show(i)}
             >
               <picture className="mb-6 block lg:hidden">
-                <source media={STACK_MEDIA} srcSet={cell.photo.srcSmall} />
+                <source media={STACK_SMALL_MEDIA} srcSet={cell.photo.srcSmall} />
+                <source media={STACK_MEDIA} srcSet={cell.photo.src} />
                 <img
                   src={BLANK}
                   width={640}
@@ -98,11 +147,15 @@ export default function ValuePanel({ title, lede, cells, id = "values" }) {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="aspect-[3/2] w-full object-cover"
+                  // Shallower on a tablet: 3:2 across a 768px column is a 512px
+                  // slab that pushes the claim it illustrates off the screen.
+                  className="aspect-[3/2] w-full object-cover sm:aspect-[2/1]"
                 />
               </picture>
-              <h3 className="text-subhead font-medium text-ink">{cell.label}</h3>
-              <p className="values-row-body mt-2.5 text-body-sm text-muted">{cell.body}</p>
+              {/* Colour is set by .values-row-label / .values-row-body in
+                  globals.css, not by text-* utilities — see the note there. */}
+              <h3 className="values-row-label text-subhead font-medium">{cell.label}</h3>
+              <p className="values-row-body mt-2.5 text-body-sm">{cell.body}</p>
             </Reveal>
           ))}
         </ul>
@@ -121,25 +174,27 @@ export default function ValuePanel({ title, lede, cells, id = "values" }) {
             and four of them wrapping absolutely-positioned frames would leave a
             stray line box in the panel. Source selection is DOM-based, so
             removing the box changes nothing about which crop is chosen. */}
-        {cells.map((cell, i) => (
-          <picture key={cell.label} className="contents">
-            <source
-              media={PANEL_MEDIA}
-              srcSet={`${cell.photo.src} 1000w, ${cell.photo.srcLarge} 1400w`}
-              sizes={PANEL_SIZES}
-            />
-            <img
-              src={BLANK}
-              width={1000}
-              height={1000}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              data-state={i === active ? "in" : i === under ? "under" : undefined}
-              className="values-photo"
-            />
-          </picture>
-        ))}
+        <div ref={stage} className="absolute inset-0">
+          {cells.map((cell, i) => (
+            <picture key={cell.label} className="contents">
+              <source
+                media={PANEL_MEDIA}
+                srcSet={`${cell.photo.src} 1000w, ${cell.photo.srcLarge} 1400w`}
+                sizes={PANEL_SIZES}
+              />
+              <img
+                src={BLANK}
+                width={1000}
+                height={1000}
+                alt=""
+                loading={nearViewport ? "eager" : "lazy"}
+                decoding="async"
+                data-state={i === active ? "in" : i === under ? "under" : undefined}
+                className="values-photo"
+              />
+            </picture>
+          ))}
+        </div>
       </Reveal>
     </div>
   );

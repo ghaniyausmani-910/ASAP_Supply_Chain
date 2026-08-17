@@ -165,16 +165,43 @@
     position: relative;
     padding-block: var(--space-6);
   }
+  /* Colour lives here rather than on Tailwind text-* utilities: the utilities
+     layer is emitted after this one, so a `text-ink` on the heading would win
+     over the active-state rules below and the row would never step. */
+  .values-row-label {
+    color: var(--color-ink);
+  }
+  .values-row-body {
+    color: var(--color-muted);
+  }
   /* Everything below is the ACTIVE-ROW treatment, and it only exists from `lg`
      up — that is where the photo panel is, and where a pointer exists to move
      between rows. Below it, one row permanently wearing the active state would
      be emphasis that means nothing, since the stacked layout already pairs every
      claim with its own photograph. */
   @media (min-width: 1024px) {
-    /* The row's hairline redrawn in ink and wiped in from the left: the data-viz
-       bar motif (DESIGN.md §6) doing interaction work instead of decoration.
-       It overlays the border-t the row already carries, so filling it shifts
-       nothing. Deliberately NOT the lime accent — lime means "submit an RFQ". */
+    /* THE WHOLE ROW carries the state, not a rule between rows. A hairline sits
+       equally between the row above it and the row below it, so on its own it
+       cannot say which one it belongs to — as an active-state signal it reads as
+       a section divider that moved. Stepping the row's own type from olive to
+       ink can only mean the row it is set in.
+       Both ends of the step are pre-verified: --color-muted is 5.3:1 on cream and
+       --color-ink is 19:1, so the inactive rows recede without any of them
+       dropping out of AA. Nothing here uses the lime accent; lime means "submit
+       an RFQ" and spending it on a hover state would spend the RFQ button too. */
+    .values-row-label,
+    .values-row-body {
+      color: var(--color-muted);
+      transition: color var(--dur) var(--ease-out);
+    }
+    .values-row[data-active] :is(.values-row-label, .values-row-body) {
+      color: var(--color-ink);
+    }
+
+    /* The hairline above the active row still fills with ink — the data-viz bar
+       motif (DESIGN.md §6) — but as a supporting accent on a row that is already
+       unambiguous, not as the thing doing the telling. It overlays the border-t
+       the row already carries, so filling it shifts nothing. */
     .values-row::after {
       content: "";
       position: absolute;
@@ -189,51 +216,62 @@
     .values-row[data-active]::after {
       transform: scaleX(1);
     }
-
-    /* The active row GAINS contrast rather than the inactive rows losing it:
-       --color-muted already sits at its 4.5:1 floor and has nothing to give. */
-    .values-row-body {
-      transition: color var(--dur) var(--ease-out);
-    }
-    .values-row[data-active] .values-row-body {
-      color: var(--color-ink);
-    }
   }
 
   /* The incoming photograph WIPES in from the left, in the same direction and
-     over the same duration as the row rule above it — one gesture, two places.
-     Not an opacity crossfade: dissolving one photograph into another shows both
-     at half strength through the middle of the transition, which reads as a
-     double exposure. A wipe never shows two frames in the same pixel.
+     over the same duration as the row rule — one gesture, two places. Not an
+     opacity crossfade: dissolving one photograph into another shows both at half
+     strength through the middle of the transition, which reads as a double
+     exposure. A wipe never shows two frames in the same pixel.
      [data-state="under"] is the frame that WAS showing; it stays fully drawn one
-     layer down so the wipe reveals a photograph rather than the forest field.
-     Everything else is clipped away, and only the entering frame transitions —
-     which is why leaving a state is instant and invisible (it happens beneath
-     the layer on top of it). */
+     layer down, so the wipe uncovers a photograph rather than the forest field.
+     Only the entering frame animates — leaving a state is instant and invisible,
+     because it happens beneath the layer on top of it.
+
+     Hidden frames are hidden with OPACITY, never by clipping them to nothing.
+     `loading="lazy"` is resolved from the element's box against the viewport, and
+     a frame clipped to zero width has no box to measure, so it can sit forever in
+     a fully visible panel without ever being fetched — and then the hover that
+     needs it starts a cold download. Opacity leaves the box intact, so all four
+     frames load together as the panel comes into view and every hover is instant.
+     That in turn is why the wipe is a keyframe animation rather than a
+     transition: the entering frame has to start clipped and end open on a single
+     attribute change, which a transition between two resting states can't do. */
   .values-photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    clip-path: inset(0 100% 0 0);
+    opacity: 0;
     z-index: 0;
   }
   .values-photo[data-state="under"] {
-    clip-path: inset(0);
+    opacity: 1;
     z-index: 1;
   }
   .values-photo[data-state="in"] {
-    clip-path: inset(0);
+    opacity: 1;
     z-index: 2;
-    transition: clip-path var(--dur-slow) var(--ease-out);
+    animation: values-wipe var(--dur-slow) var(--ease-out) both;
+  }
+  @keyframes values-wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .values-row::after,
-    .values-row-body,
-    .values-photo[data-state="in"] {
+    .values-row-label,
+    .values-row-body {
       transition: none;
+    }
+    .values-photo[data-state="in"] {
+      animation: none;
     }
   }
 
