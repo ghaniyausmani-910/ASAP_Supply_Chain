@@ -31,15 +31,25 @@ export default function RootLayout({ children }) {
         {/* FK Grotesk is commercial; General Sans (Fontshare) is the licensed
             fallback per DESIGN.md §4. IBM Plex Mono for part numbers. */}
         <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
+        {/* api.fontshare.com serves the @font-face CSS; the woff2 files it
+            points at come from cdn.fontshare.com, a SECOND origin that had no
+            preconnect — so the body face paid a fresh DNS + TLS handshake only
+            after the stylesheet had already resolved. Google's pair is already
+            warmed below; this is the same treatment for Fontshare's. Matters
+            most on the AOG page, where the LCP is text with no hero image in
+            front of it, for buyers on restricted corporate networks. */}
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
         <link
           rel="stylesheet"
           href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* IBM Plex Mono for part numbers; Archivo 600 is the LOGO ONLY
+            (--font-wordmark in tokens.css), never body or UI type. */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600&display=swap"
         />
       </head>
       <body>

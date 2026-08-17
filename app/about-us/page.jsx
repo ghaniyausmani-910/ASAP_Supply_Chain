@@ -44,10 +44,14 @@ export default function Page() {
 
       {/* Heading, lede, and the scroll arrows live inside <Leadership> — the
           arrows only exist when the roster overflows a row, so the component
-          that knows that has to own the header row too. */}
-      <Band tone="forest" aria-labelledby="leadership">
-        <Leadership {...data.leadership} />
-      </Band>
+          that knows that has to own the header row too. The band itself is
+          conditional: an empty roster must take its dark band with it rather
+          than leave a bare forest stripe in the page rhythm (§5.1). */}
+      {data.leadership.people.length > 0 && (
+        <Band tone="forest" aria-labelledby="leadership">
+          <Leadership {...data.leadership} />
+        </Band>
+      )}
 
       {/* Cream, not sand: with the stats band gone this is the last band before
           the cert marquee, which is itself a sand field — two sand bands in a

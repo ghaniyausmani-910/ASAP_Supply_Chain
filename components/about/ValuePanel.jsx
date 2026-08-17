@@ -20,10 +20,12 @@
 // moved rather than as a row that is active. Both ends of the type step are
 // pre-verified (--color-muted 5.3:1, --color-ink 19:1), so the rows that recede
 // stay comfortably inside AA rather than dimming out of it.
-// The hairline still fills with ink left-to-right as a supporting accent — the
-// data-viz bar motif (DESIGN.md §6) — on the same axis and over the same duration
-// as the photograph's wipe, so the two read as one gesture. Nothing here uses the
-// lime accent: lime means "submit an RFQ" and nothing else.
+// The hairline BELOW that row fills with ink left-to-right as a supporting accent
+// — the data-viz bar motif (DESIGN.md §6) — on the same axis and over the same
+// duration as the photograph's wipe, so the two read as one gesture. Below rather
+// than above, so the filled rule closes the row it belongs to instead of
+// appearing to open it. Nothing here uses the lime accent: lime means "submit an
+// RFQ" and nothing else.
 //
 // Below `lg` there is no hover, so the section becomes four stacked pairs and
 // each photograph sits with the claim it illustrates.

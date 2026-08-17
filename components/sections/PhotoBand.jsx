@@ -50,10 +50,19 @@ export default function PhotoBand({
             {/* Bottom scrim only — the photograph stays the subject. It runs
                 deeper and denser on narrow screens, where the caption wraps to
                 three or four lines and can otherwise land on a bright part of
-                the frame with nothing behind it. */}
+                the frame with nothing behind it.
+                The narrow-screen stop sits at 60%, not the 50% default: with the
+                caption on two lines its TOP line rides about 70% of the way up
+                the scrim, and on the old curve that height had already faded to
+                ~0.29 alpha. Measured against the facility frame's white wall
+                (rgb 216,212,214) that put 17px cream at 2.42:1 — under the 4.5:1
+                floor for text this size, which is not large text by WCAG at
+                weight 500. Holding 0.8 alpha until 60% brings the same line to
+                ~5.6:1. The wide-screen curve is unchanged (it already measured
+                6.7:1 there) and is pinned to 50% so this doesn't move it. */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-[rgba(7,44,44,0.94)] via-[rgba(7,44,44,0.6)] to-transparent sm:h-[55%] sm:from-[rgba(7,44,44,0.88)] sm:via-[rgba(7,44,44,0.42)]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[88%] bg-gradient-to-t from-[rgba(7,44,44,0.95)] via-[rgba(7,44,44,0.8)] via-60% to-transparent sm:h-[55%] sm:from-[rgba(7,44,44,0.88)] sm:via-[rgba(7,44,44,0.42)] sm:via-50%"
             />
             {/* Colours come from the fixed palette scale rather than the
                 semantic theme tokens: data-theme="dark" would also paint a

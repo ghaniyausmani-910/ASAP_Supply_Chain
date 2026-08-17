@@ -76,6 +76,11 @@
     system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; /* for part #s / NSNs */
 
+  /* The LOGO ONLY. Archivo 600 (Google, free) carries the wordmark and its
+     subline — nothing else on the site uses it. Kept out of --font-sans on
+     purpose: the single-face discipline above still governs all body/UI type. */
+  --font-wordmark: "Archivo", "General Sans", system-ui, sans-serif;
+
   /* Weights — Vooma uses only 400 + 500. Keep this discipline. */
   --fw-regular: 400;
   --fw-medium:  500;   /* ALL headings, labels, buttons */

@@ -211,7 +211,7 @@ export default function RfqCart() {
               </tbody>
             </table>
           </div>
-          {errors.items && <p className="mt-2 flex items-center gap-1.5 text-body-sm text-accent"><Icon name="close" size={14} /> {errors.items}</p>}
+          {errors.items && <p className="mt-2 flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} /> {errors.items}</p>}
         </div>
 
         {/* Sticky contact form */}
@@ -227,14 +227,14 @@ export default function RfqCart() {
               <Field label="Company" htmlFor="cart-company"><Input id="cart-company" value={form.company} onChange={set("company")} autoComplete="organization" /></Field>
               <Field label="Phone" htmlFor="cart-phone"><Input id="cart-phone" type="tel" value={form.phone} onChange={set("phone")} /></Field>
               <label className="flex items-center gap-2 text-body-sm text-muted">
-                <input type="checkbox" checked={form.aog} onChange={set("aog")} className="h-4 w-4 accent-[color:var(--color-accent)]" /> This is an AOG requirement
+                <input type="checkbox" checked={form.aog} onChange={set("aog")} className="checkbox" /> This is an AOG requirement
               </label>
               <label className="flex items-start gap-2 text-body-sm text-muted">
-                <input type="checkbox" checked={form.consent} onChange={set("consent")} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" />
+                <input type="checkbox" checked={form.consent} onChange={set("consent")} className="checkbox mt-0.5" />
                 I agree to the terms and privacy policy.
               </label>
-              {errors.consent && <p className="flex items-center gap-1.5 text-body-sm text-accent"><Icon name="close" size={14} /> {errors.consent}</p>}
-              {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-accent"><Icon name="close" size={14} /> {errors.submit}</p>}
+              {errors.consent && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} /> {errors.consent}</p>}
+              {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} /> {errors.submit}</p>}
               <button type="submit" disabled={submitting} className="btn btn-primary w-full">{submitting ? "Submitting…" : "Submit RFQ"} {!submitting && <Icon name="arrow" size={16} />}</button>
               <p className="flex items-center gap-2 text-body-sm text-muted"><Icon name="shield" size={15} className="text-accent" /> Quotes back within 15 minutes.</p>
             </div>

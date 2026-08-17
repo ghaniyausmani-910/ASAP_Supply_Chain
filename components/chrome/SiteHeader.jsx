@@ -34,10 +34,12 @@ export default function SiteHeader() {
                 <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-accent px-1 text-micro font-medium text-on-accent">{count}</span>
               )}
             </Link>
-            {/* AOG jumps straight into the RFQ with the aircraft-on-ground flag
-                already set (which forces need-by = Immediately). Red is
-                reserved for exactly this — see tokens.css. */}
-            <Link href="/instant-rfq?aog=1" className="btn btn-emergency hidden sm:inline-flex">
+            {/* AOG goes to its own page — the AOG desk asks for a callback
+                number and a destination before it asks for a part number, so
+                it needs a different form from the catalog RFQ. /instant-rfq
+                still honours ?aog=1 for existing deep links. Red is reserved
+                for exactly this control — see tokens.css. */}
+            <Link href="/aog" className="btn btn-emergency hidden sm:inline-flex">
               <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-current" />
               AOG Services
             </Link>
@@ -163,7 +165,7 @@ export default function SiteHeader() {
               ))}
             </ul>
             <div className="grid gap-2 px-4 pb-8">
-              <Link href="/instant-rfq?aog=1" onClick={() => setDrawer(false)} className="btn btn-emergency w-full">
+              <Link href="/aog" onClick={() => setDrawer(false)} className="btn btn-emergency w-full">
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-current" />
                 AOG Services
               </Link>

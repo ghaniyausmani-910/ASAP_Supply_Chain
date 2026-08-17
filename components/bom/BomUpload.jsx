@@ -165,12 +165,12 @@ export default function BomUpload() {
           <Field label="Work Email" htmlFor="bom-email" required error={errors.email}><Input id="bom-email" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} error={errors.email} /></Field>
           <Field label="Company" htmlFor="bom-company"><Input id="bom-company" value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} /></Field>
           <label className="flex items-start gap-2 text-body-sm text-muted sm:col-span-2">
-            <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" />
+            <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="checkbox mt-0.5" />
             I agree to the terms and privacy policy.
           </label>
-          {errors.rows && <p className="flex items-center gap-1.5 text-body-sm text-accent sm:col-span-2"><Icon name="close" size={14} /> {errors.rows}</p>}
-          {errors.consent && <p className="flex items-center gap-1.5 text-body-sm text-accent sm:col-span-2"><Icon name="close" size={14} /> {errors.consent}</p>}
-          {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-accent sm:col-span-2"><Icon name="close" size={14} /> {errors.submit}</p>}
+          {errors.rows && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.rows}</p>}
+          {errors.consent && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.consent}</p>}
+          {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.submit}</p>}
           <div className="sm:col-span-2">
             <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? "Submitting…" : "Submit BOM as RFQ"} {!submitting && <Icon name="arrow" size={16} />}</button>
           </div>

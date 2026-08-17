@@ -125,7 +125,7 @@ export default function RfqForm({ variant = "full", prefill = null, method = "rf
   // dedicated tab) suppress the escape hatch — the tab is the affordance.
   const bomToggle = hideBomToggle ? null : (
     <label className="flex cursor-pointer items-center gap-3 text-body-sm text-muted">
-      <input type="checkbox" checked={form.bom} onChange={set("bom")} className="h-4 w-4 shrink-0 accent-[color:var(--color-accent)]" />
+      <input type="checkbox" checked={form.bom} onChange={set("bom")} className="checkbox" />
       I have multiple parts — I&apos;ll upload a BOM instead
     </label>
   );
@@ -152,7 +152,7 @@ export default function RfqForm({ variant = "full", prefill = null, method = "rf
           type="checkbox"
           checked={form.aog}
           onChange={set("aog")}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]"
+          className="checkbox mt-0.5"
         />
         <span className={wide ? "flex flex-wrap items-baseline gap-x-2" : undefined}>
           <span className="block text-subhead font-medium text-ink">This is an AOG requirement</span>
@@ -262,18 +262,18 @@ export default function RfqForm({ variant = "full", prefill = null, method = "rf
       >
         <div className="grid gap-2">
           <label className="flex cursor-pointer items-start gap-3">
-            <input type="checkbox" checked={form.consent} onChange={set("consent")} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" aria-invalid={errors.consent ? "true" : undefined} />
+            <input type="checkbox" checked={form.consent} onChange={set("consent")} className="checkbox mt-0.5" aria-invalid={errors.consent ? "true" : undefined} />
             <span className="text-body-sm text-muted">
               I agree to the terms and privacy policy. We never share your information.
             </span>
           </label>
           {errors.consent && (
-            <p className="flex items-center gap-1.5 text-body-sm text-accent">
+            <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]">
               <Icon name="close" size={14} /> {errors.consent}
             </p>
           )}
           {errors.submit && (
-            <p className="flex items-center gap-1.5 text-body-sm text-accent">
+            <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]">
               <Icon name="close" size={14} /> {errors.submit}
             </p>
           )}

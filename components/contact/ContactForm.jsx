@@ -66,11 +66,11 @@ export default function ContactForm() {
         <Textarea id="c-message" rows={5} value={form.message} onChange={set("message")} error={errors.message} placeholder="Part numbers, quantities, timelines, or anything else we should know." />
       </Field>
       <label className="flex items-start gap-3">
-        <input type="checkbox" checked={form.consent} onChange={set("consent")} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--color-accent)]" />
+        <input type="checkbox" checked={form.consent} onChange={set("consent")} className="checkbox mt-0.5" />
         <span className="text-body-sm text-muted">I agree to the terms and conditions and privacy policy. We never share your information.</span>
       </label>
-      {errors.consent && <p className="-mt-2 flex items-center gap-1.5 text-body-sm text-accent"><Icon name="close" size={14} /> {errors.consent}</p>}
-      {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-accent"><Icon name="close" size={14} /> {errors.submit}</p>}
+      {errors.consent && <p className="-mt-2 flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} /> {errors.consent}</p>}
+      {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} /> {errors.submit}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? "Sending…" : "Send message"} {!submitting && <Icon name="arrow" size={16} />}</button>
         <span className="flex items-center gap-2 text-body-sm text-muted"><Icon name="shield" size={15} className="text-accent" /> Response within 15 minutes.</span>

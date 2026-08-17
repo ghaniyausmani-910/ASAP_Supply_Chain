@@ -12,6 +12,31 @@ import { searchParts } from "@/lib/data/parts";
 export default function SearchResults() {
   const params = useSearchParams();
   const q = params.get("q") || "";
+
+  // No term at all — /search reached without a `q`. searchParts("") returns []
+  // by design, so the no-match card below would otherwise offer to quote “”.
+  // This is a browse prompt, not a failure: send them to the catalog hub.
+  if (!q.trim()) {
+    return (
+      <div className="container-max pb-10 pt-7 sm:pb-12 sm:pt-8">
+        <header className="mb-8">
+          <p className="eyebrow">Search</p>
+          <h1 className="mt-2 text-h1 font-medium text-ink">Search the catalog</h1>
+        </header>
+        <div data-theme="dark" className="bg-bg p-8">
+          <h2 className="text-h3 font-medium text-ink">Enter a part number to begin.</h2>
+          <p className="mt-3 max-w-measure text-body text-muted">
+            Search by part number, NSN, CAGE code, or manufacturer using the bar above — or browse the
+            catalog by category, directory, or standard.
+          </p>
+          <Link href="/catalog" className="btn btn-primary mt-6">
+            Browse the catalog <Icon name="arrow" size={16} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const results = searchParts(q, 40);
 
   return (

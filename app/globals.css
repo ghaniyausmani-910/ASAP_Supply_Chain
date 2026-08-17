@@ -111,6 +111,96 @@
     border-color: var(--color-emergency-hover);
   }
 
+  /* Square checkbox. The native control paints its own white box and only lets
+     accent-color reach the CHECKED fill, which on a forest band put a bright
+     white chip next to the submit button — louder than the button itself, and
+     rounded, which breaks the zero-radius identity at the one moment the user
+     is looking straight at it. Drawn from the semantic tokens instead, so it
+     inherits cream-on-forest and forest-on-cream without a variant.
+     The tick is a mask rather than a background-image so it takes its colour
+     from --color-on-accent and stays correct in both themes. */
+  .checkbox {
+    --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='square'%3E%3Cpath d='M4 10.5 8.2 15 16 5.5'/%3E%3C/svg%3E");
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    height: 20px;
+    width: 20px;
+    margin: 0;
+    background: transparent;
+    border: var(--border-hairline) solid var(--color-border-control);
+    border-radius: var(--radius-none);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .checkbox:hover:not(:checked) {
+    border-color: var(--color-ink);
+  }
+  .checkbox:checked {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .checkbox:checked::after {
+    content: "";
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--color-on-accent);
+    -webkit-mask: var(--tick) center / 13px 13px no-repeat;
+    mask: var(--tick) center / 13px 13px no-repeat;
+  }
+  /* Error state is a border colour AND the message beside it — never colour
+     alone (1.4.1). */
+  .checkbox[aria-invalid="true"]:not(:checked) {
+    border-color: var(--color-required);
+  }
+
+  /* Live-desk status light — the AOG page's hero (app/aog/page.jsx).
+     A duty-desk indicator, not a control: it reports that the phone is being
+     answered right now. Round is the deliberate exception the zero-radius rule
+     allows for micro UI, because a square status light reads as a swatch.
+     The halo is purely decorative and aria-hidden — the label beside it says
+     "staffed now", so nothing here is carried by colour or motion alone. */
+  .status-dot {
+    position: relative;
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--color-emergency);
+  }
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: status-pulse 2.6s var(--ease-out) infinite;
+  }
+  @keyframes status-pulse {
+    0% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    /* Holds at zero for the back third of the cycle so the ring reads as a
+       slow heartbeat rather than a strobe. */
+    65%,
+    100% {
+      opacity: 0;
+      transform: scale(3.4);
+    }
+  }
+  /* The global reduce rule would freeze the halo on its last keyframe, which is
+     already invisible — but relying on that is relying on a side effect. Take
+     the element out instead and leave a plain lit dot. */
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot::after {
+      display: none;
+    }
+  }
+
   .btn-ghost {
     background: transparent;
     color: var(--color-ink);
@@ -198,15 +288,19 @@
       color: var(--color-ink);
     }
 
-    /* The hairline above the active row still fills with ink — the data-viz bar
-       motif (DESIGN.md §6) — but as a supporting accent on a row that is already
-       unambiguous, not as the thing doing the telling. It overlays the border-t
-       the row already carries, so filling it shifts nothing. */
+    /* The hairline BELOW the active row fills with ink — the data-viz bar motif
+       (DESIGN.md §6) — as a supporting accent on a row that is already
+       unambiguous, not as the thing doing the telling. Below, not above: the
+       filled rule then closes the row it belongs to, the way an underline sits
+       under its own line, instead of appearing to open it and colliding with the
+       row overhead. It sits 1px outside the row's own box, exactly over the next
+       row's border-t (or the list's border-b on the last row), so filling it
+       shifts nothing. */
     .values-row::after {
       content: "";
       position: absolute;
       inset-inline: 0;
-      top: calc(-1 * var(--border-hairline));
+      bottom: calc(-1 * var(--border-hairline));
       height: var(--border-hairline);
       background: var(--color-ink);
       transform: scaleX(0);
@@ -275,6 +369,47 @@
     }
   }
 
+  /* About → "Leadership" (components/about/Leadership.jsx).
+     One accent hairline sits on the top edge of each cell and draws in from the
+     left as the cell arrives — the data-viz bar motif (DESIGN.md §6), and the
+     only lime in the forest band.
+
+     It is drawn on ::before rather than as a border so the draw is a transform
+     (no layout work), and it sits ON the cell's own hairline ring instead of
+     adding a second rule that would thicken the top edge of the row. */
+  .leader-cell {
+    position: relative;
+  }
+  .leader-cell::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(-1 * var(--border-hairline));
+    height: var(--border-hairline);
+    background: var(--color-accent);
+    /* Default is the FINISHED state: with no JS (so no [data-reveal]) the rule
+       is simply there, the way <Reveal> ships its content visible. */
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .leader-cell[data-reveal]:not([data-revealed])::before {
+    transform: scaleX(0);
+  }
+  .leader-cell[data-reveal]::before {
+    /* Slower than the cell's own entrance, and delayed with it, so the rule is
+       still travelling once the copy has settled — one gesture that finishes
+       last rather than a second animation competing with the first. */
+    transition: transform var(--dur-slow) var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leader-cell::before {
+      transform: scaleX(1);
+      transition: none;
+    }
+  }
+
   /* Text input / select — square, hairline, control-strength border. */
   .field {
     width: 100%;
@@ -293,6 +428,17 @@
   .field::placeholder {
     color: var(--color-muted);
     opacity: 1;
+  }
+  /* Invalid control. Until now a failed field looked identical to a passing
+     one and only the message underneath carried the state, which is fine for
+     a two-field form and useless on a nine-field one — you cannot scan for the
+     next thing to fix. The message keeps the icon and the text, so this border
+     is reinforcement, never the signal (1.4.1). The :focus rules further down
+     the sheet still win while the field is being corrected, which is what you
+     want: focus should say "you are here", not "still wrong". */
+  .field[aria-invalid="true"] {
+    border-color: var(--color-required);
+    box-shadow: 0 0 0 1px var(--color-required);
   }
   /* A bordered group that holds its own bare controls — search box + icon,
      part-number + qty stepper + submit, filter bar. Same skin as .field; the

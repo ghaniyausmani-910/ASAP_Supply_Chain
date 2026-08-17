@@ -49,6 +49,8 @@ module.exports = {
       fontFamily: {
         sans: ["FK Grotesk", "General Sans", "Inter", "Helvetica Neue", "Arial", "system-ui", "sans-serif"],
         mono: ["IBM Plex Mono", "ui-monospace", "SF Mono", "Menlo", "monospace"],
+        // Logo only — see --font-wordmark in tokens.css.
+        wordmark: ["Archivo", "General Sans", "system-ui", "sans-serif"],
       },
       fontWeight: { regular: "400", medium: "500", semibold: "600" },
 

@@ -85,7 +85,8 @@
     -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
     -webkit-mask-size: contain; mask-size: contain;
   }
-  .mark-svg path, .mark-svg circle, .mark-svg polygon { vector-effect: non-scaling-stroke; }
+  /* No non-scaling-stroke: it holds stroke width constant in device pixels, so
+     a 16px mark gets the same stroke as a 96px one and turns into a blob. */
 
   /* ---- panels ---- */
   .specimen {
@@ -291,21 +292,26 @@ const RATIO = 386 / 418;   // source mark aspect (w/h)
 
 function placeholderSVG(size, color) {
   const w = Math.round(size * RATIO);
+  /* One flat color at full opacity. Separation comes from gaps and stroke
+     weight, never transparency — mixed opacities read as several different
+     greys instead of one mark, and get muddier the smaller it is drawn. */
   return `<svg class="mark mark-svg" width="${w}" height="${size}" viewBox="0 0 100 108"
        fill="none" xmlns="http://www.w3.org/2000/svg" style="color:${color}" aria-hidden="true">
-    <circle cx="50" cy="45" r="37" stroke="currentColor" stroke-width="5" opacity=".55"
-            stroke-dasharray="30 9 46 9 46 9" stroke-linecap="butt"/>
-    <path d="M6 52 L30 44 L30 60 L6 68 Z"  fill="currentColor" opacity=".45"/>
-    <path d="M94 52 L70 44 L70 60 L94 68 Z" fill="currentColor" opacity=".45"/>
+    <path d="M14.29 32.01 A38 38 0 0 1 85.71 32.01" stroke="currentColor" stroke-width="4.5"
+          stroke-linecap="round"/>
+    <path d="M85.71 57.99 A38 38 0 0 1 14.29 57.99" stroke="currentColor" stroke-width="4.5"
+          stroke-linecap="round"/>
+    <path d="M2 39 L24 35 L24 47 L2 54 Z"    fill="currentColor"/>
+    <path d="M98 39 L76 35 L76 47 L98 54 Z"  fill="currentColor"/>
     <path d="M50 16 L74 29 L74 55 L50 68 L26 55 L26 29 Z" stroke="currentColor" stroke-width="5"
           stroke-linejoin="round" fill="none"/>
-    <path d="M26 29 L50 42 L74 29 M50 42 L50 68" stroke="currentColor" stroke-width="4"
+    <path d="M26 29 L50 42 L74 29 M50 42 L50 68" stroke="currentColor" stroke-width="3.5"
           stroke-linejoin="round"/>
-    <path d="M62 45 L62 33 M57.5 37 L62 32.5 L66.5 37" stroke="currentColor" stroke-width="3.4"
+    <path d="M62 54 L62 42 M57.8 46.2 L62 42 L66.2 46.2" stroke="currentColor" stroke-width="3.2"
           stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M50 70 L53 86 L50 106 L47 86 Z" fill="currentColor"/>
-    <path d="M38 66 L41 82 L38 96 L35 82 Z"  fill="currentColor" opacity=".8"/>
-    <path d="M62 66 L65 82 L62 96 L59 82 Z"  fill="currentColor" opacity=".8"/>
+    <path d="M50 71 L53.5 84 L50 106 L46.5 84 Z" fill="currentColor"/>
+    <path d="M37 67 L40 79 L37 95 L34 79 Z"      fill="currentColor"/>
+    <path d="M63 67 L66 79 L63 95 L60 79 Z"      fill="currentColor"/>
   </svg>`;
 }
 

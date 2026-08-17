@@ -189,7 +189,7 @@ export default function SiteFooter() {
       <div className="border-t border-border">
         <div className="container-max flex flex-col gap-6 py-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Logo />
+            <Logo variant="footer" />
             <p className="text-[0.8125rem] text-muted">
               © {year} {copyrightHolder}. All rights reserved.
             </p>

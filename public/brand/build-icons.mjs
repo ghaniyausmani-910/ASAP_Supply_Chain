@@ -1,0 +1,242 @@
+/**
+ * build-icons.mjs — generate every favicon from the brand mark itself
+ * (public/images/Logo.png), so the tab icon and the site logo are the same
+ * artwork.
+ *
+ * The mark is thin-stroke line art: strokes are 8px in a 380px canvas, which is
+ * 0.34px at 16px. Downscaled naively it dissolves into a grey haze — measured,
+ * only 1.6% of a 16px icon carried near-opaque ink. Four corrections, all
+ * tuned by rendering ladders and looking at the actual pixels:
+ *
+ *   1. TIGHT CROP to the ink bounding box. The source carries ~58px of empty
+ *      margin left and right, so the mark only filled part of the square.
+ *      Re-centring on the ink lifted 16px coverage from 1.6% to 10.9% for free.
+ *
+ *   2. STROKE DILATION — a max-filter on the alpha plane grows the strokes so
+ *      they survive the downscale. Radius is per-size; r=3 at tab sizes.
+ *      Anything past ~r=6 merges the fins and exhaust into a solid blob.
+ *
+ *   3. BOX CROP at tab sizes. This is the important one. Even dilated, the full
+ *      mark at 16px inverts visually — lime becomes the field and the forest
+ *      strokes read as scratches. Cropping to the upper 52%, the crate element,
+ *      gives a clean isometric box that is legible at 16px and still
+ *      unmistakably this mark. Tab icons (16/32/48) use it; apple-icon at 180px
+ *      has room for the whole mark and uses that.
+ *
+ *   4. SILHOUETTE AT 16px. Dilation buys legibility down to about 20px and then
+ *      stops: on a 16px ladder every radius from r=1 to r=5 collapsed into the
+ *      same green smudge, because growing the strokes only trades a thin haze
+ *      for a fat one — it never recovers structure. Below that floor the crate's
+ *      enclosed regions are flood-filled instead and it is painted as one solid
+ *      shape, which reads as a definite object where an outline cannot. 32 and
+ *      48 keep the strokes: those are the entries a 2x display picks for the
+ *      tab, and at 32 real device pixels the line art resolves cleanly.
+ *
+ * A single SVG favicon can do none of this per-size, which is why app/icon.svg
+ * was retired — it would render the raw 0.34px strokes at 16px.
+ *
+ * Colour is lime on a forest plate. The plate is deliberate: a transparent
+ * icon tinted forest would vanish against a dark browser tab strip. Lime on
+ * forest is the system's dark-theme accent pairing (13.2:1), so one file is
+ * legible in both light and dark browser chrome.
+ *
+ * Run: node public/brand/build-icons.mjs
+ */
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, "../..");
+const SRC = path.join(REPO, "public", "images", "Logo.png");
+
+const PLATE = { r: 7, g: 44, b: 44 };      // --forest-900 #072c2c
+const MARK = { r: 208, g: 255, b: 168 };   // --lime-300  #d0ffa8
+const MARGIN = 0.10;                       // share of the long edge, total
+
+/** Separable max-filter on an alpha plane — grows strokes by `r` px. */
+function dilate(a, W, H, r) {
+  if (r < 1) return a;
+  const t = new Uint8Array(W * H), o = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let m = 0;
+    for (let d = -r; d <= r; d++) { const xx = x + d; if (xx < 0 || xx >= W) continue; const v = a[y * W + xx]; if (v > m) m = v; }
+    t[y * W + x] = m;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let m = 0;
+    for (let d = -r; d <= r; d++) { const yy = y + d; if (yy < 0 || yy >= H) continue; const v = t[yy * W + x]; if (v > m) m = v; }
+    o[y * W + x] = m;
+  }
+  return o;
+}
+
+/**
+ * Flood-fill inward from the canvas border and keep whatever the flood never
+ * reaches: those are the regions the strokes enclose — the crate faces, the
+ * fins, the inside of the cylinder. Filling them turns the outline into one
+ * solid shape, leaving the mark's true outer contour untouched.
+ */
+function silhouette(a, W, H) {
+  const outside = new Uint8Array(W * H);
+  const stack = [];
+  for (let x = 0; x < W; x++) stack.push(x, (H - 1) * W + x);
+  for (let y = 0; y < H; y++) stack.push(y * W, y * W + W - 1);
+  while (stack.length) {
+    const i = stack.pop();
+    if (outside[i] || a[i] > 40) continue;
+    outside[i] = 1;
+    const x = i % W, y = (i - x) / W;
+    if (x > 0) stack.push(i - 1);
+    if (x < W - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - W);
+    if (y < H - 1) stack.push(i + W);
+  }
+  const o = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) o[i] = (a[i] > 40 || !outside[i]) ? 255 : a[i];
+  return o;
+}
+
+const { data, info } = await sharp(SRC).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const W = info.width, H = info.height;
+const alpha = new Uint8Array(W * H);
+for (let i = 0; i < W * H; i++) alpha[i] = data[i * 4 + 3];
+
+// Ink bounding box — the source is padded, and that padding is wasted pixels.
+let minx = W, maxx = 0, miny = H, maxy = 0;
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  if (alpha[y * W + x] <= 40) continue;
+  if (x < minx) minx = x; if (x > maxx) maxx = x;
+  if (y < miny) miny = y; if (y > maxy) maxy = y;
+}
+const cw = maxx - minx + 1, ch = maxy - miny + 1;
+console.log(`source ${W}x${H} · ink ${cw}x${ch} at ${minx},${miny}`);
+
+/** Ink bounds of the upper `frac` of the mark — `1` is the whole thing. */
+function bounds(frac) {
+  const h = Math.round(ch * frac);
+  const y0 = miny, y1 = miny + h - 1;
+  let lo = W, hi = 0;
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < W; x++) {
+    if (alpha[y * W + x] > 40) { if (x < lo) lo = x; if (x > hi) hi = x; }
+  }
+  return { left: lo, top: y0, width: hi - lo + 1, height: h };
+}
+
+const BOX = bounds(0.52); // the crate — see note 3 above
+const FULL = { left: minx, top: miny, width: cw, height: ch };
+console.log(`box crop ${BOX.width}x${BOX.height} · full ${FULL.width}x${FULL.height}`);
+
+/* The two ways of painting the mark — see notes 2 and 4. */
+const STROKES = dilate(alpha, W, H, 3);
+const SOLID = silhouette(alpha, W, H);
+const LINE = alpha;
+
+/** One square icon: lime mark on forest plate, letterboxed.
+ *
+ *  Deliberately TWO sharp passes. Within a single pipeline sharp always applies
+ *  extend() AFTER resize() regardless of call order, so padding a square then
+ *  resizing in one chain silently yields a non-square image the size of
+ *  target+padding. Squaring up must finish before the resize begins. */
+async function icon(size, region, plane) {
+  const rgba = Buffer.alloc(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    rgba[i * 4] = MARK.r; rgba[i * 4 + 1] = MARK.g; rgba[i * 4 + 2] = MARK.b; rgba[i * 4 + 3] = plane[i];
+  }
+  const { width: rw, height: rh } = region;
+  const side = Math.round(Math.max(rw, rh) * (1 + MARGIN));
+
+  // Pass 1 — crop to the region and pad it out to a transparent square.
+  const square = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
+    .extract(region)
+    .extend({
+      top: Math.round((side - rh) / 2), bottom: side - rh - Math.round((side - rh) / 2),
+      left: Math.round((side - rw) / 2), right: side - rw - Math.round((side - rw) / 2),
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png()
+    .toBuffer();
+
+  // Pass 2 — scale to target and drop it on the plate.
+  const png = await sharp(square)
+    .resize(size, size)
+    .flatten({ background: PLATE })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+
+  const meta = await sharp(png).metadata();
+  if (meta.width !== size || meta.height !== size) {
+    throw new Error(`icon(${size}) produced ${meta.width}x${meta.height} — expected square ${size}`);
+  }
+
+  const px = await sharp(png).ensureAlpha().raw().toBuffer();
+  let lit = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    // pixels closer to the mark colour than to the plate
+    if (px[i + 1] > (MARK.g + PLATE.g) / 2) lit++;
+  }
+  return { png, coverage: (100 * lit / (size * size)).toFixed(1) };
+}
+
+/* ── ICO: 16 / 32 / 48, treatment chosen per size — see note 4 ───────────── */
+const ICO_SIZES = [16, 32, 48];
+const entries = [];
+for (const size of ICO_SIZES) {
+  const plane = size <= 16 ? SOLID : STROKES;
+  const { png, coverage } = await icon(size, BOX, plane);
+  entries.push(png);
+  const note = plane === SOLID ? "silhouette   " : "strokes r=3  ";
+  console.log(`  ico ${String(size).padStart(3)}px  box crop  ${note}mark covers ${coverage}%`);
+}
+
+/* sharp cannot encode ICO, so the container is assembled directly: a 6-byte
+   ICONDIR, one 16-byte ICONDIRENTRY per size, then PNG payloads (Vista+ allows
+   PNG-compressed entries). */
+const dir = Buffer.alloc(6 + 16 * ICO_SIZES.length);
+dir.writeUInt16LE(0, 0);
+dir.writeUInt16LE(1, 2);
+dir.writeUInt16LE(ICO_SIZES.length, 4);
+let offset = dir.length;
+ICO_SIZES.forEach((size, i) => {
+  const e = 6 + 16 * i;
+  dir.writeUInt8(size === 256 ? 0 : size, e);
+  dir.writeUInt8(size === 256 ? 0 : size, e + 1);
+  dir.writeUInt8(0, e + 2);
+  dir.writeUInt8(0, e + 3);
+  dir.writeUInt16LE(1, e + 4);
+  dir.writeUInt16LE(32, e + 6);
+  dir.writeUInt32LE(entries[i].length, e + 8);
+  dir.writeUInt32LE(offset, e + 12);
+  offset += entries[i].length;
+});
+const ico = Buffer.concat([dir, ...entries]);
+
+/* Verify the directory does not lie about its payloads. A declared size that
+   disagrees with the embedded PNG is a malformed ICO, and nothing downstream
+   would report it. */
+for (let i = 0; i < ICO_SIZES.length; i++) {
+  const m = await sharp(entries[i]).metadata();
+  if (m.width !== ICO_SIZES[i] || m.height !== ICO_SIZES[i]) {
+    throw new Error(`ICO entry ${i} declares ${ICO_SIZES[i]}px but payload is ${m.width}x${m.height}`);
+  }
+}
+await writeFile(path.join(REPO, "app", "favicon.ico"), ico);
+console.log(`✓ app/favicon.ico  ${ICO_SIZES.join("/")}  ${(ico.length / 1024).toFixed(1)} KB  (payload sizes verified)`);
+
+/* ── PNG icons Next.js links directly ─────────────────────────────────────
+   icon.png is another tab-context icon, so it takes the box crop too — and it
+   is the silhouette at 48px rather than strokes, because Next links it as a
+   sibling of the .ico and a browser is free to pick it and do its own downscale
+   to 16px. The .ico can pick a treatment per size; this one file cannot, so it
+   takes the one that survives being shrunk. The iOS home-screen icon is only
+   ever viewed large and gets the complete mark in its true line art. */
+const PNGS = [
+  { file: "icon.png", size: 48, region: BOX, plane: SOLID, note: "box crop, silhouette" },
+  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, note: "full mark, line art" },
+];
+for (const { file, size, region, plane, note } of PNGS) {
+  const { png, coverage } = await icon(size, region, plane);
+  await writeFile(path.join(REPO, "app", file), png);
+  console.log(`✓ app/${file}  ${size}x${size}  ${note}  mark ${coverage}%  ${(png.length / 1024).toFixed(1)} KB`);
+}
