@@ -8,6 +8,16 @@
 //
 // The logo is decorative: the manufacturer's name is always rendered as real
 // text beside it, so alt="" avoids a doubled screen-reader announcement.
+//
+// These marks are NOT loading="lazy". Every caller renders them inside a
+// transform-animated stage — the vertical marquee on the homepage
+// (ManufacturerGrid) and the pinned filmstrip (LinkColumnVisuals) — and Chrome
+// scores native lazy-loading off the pre-transform layout box. Both tracks run
+// far taller than their overflow-hidden viewports, so all but the first
+// screenful is judged out-of-view and never loads; the transform that carries a
+// card into sight does not re-trigger the check, so the marquee scrolled blank
+// logo zones forever. All nineteen marks together are ~100KB, so eager is
+// cheap; fetchPriority="low" keeps them behind the hero.
 export default function ManufacturerLogo({ m, className = "" }) {
   if (!m.logo) return null;
 
@@ -20,7 +30,7 @@ export default function ManufacturerLogo({ m, className = "" }) {
         <img
           src={m.logo}
           alt=""
-          loading="lazy"
+          fetchPriority="low"
           decoding="async"
           style={{
             position: "absolute",
@@ -41,7 +51,7 @@ export default function ManufacturerLogo({ m, className = "" }) {
       alt=""
       width={m.w}
       height={m.h}
-      loading="lazy"
+      fetchPriority="low"
       decoding="async"
       className={`h-auto max-h-full w-auto max-w-full object-contain object-left ${className}`}
     />

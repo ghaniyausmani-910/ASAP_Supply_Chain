@@ -19,14 +19,23 @@ function LogoCard({ c, clone = false }) {
       className="mr-[14px] flex h-[12rem] w-[clamp(12.5rem,16vw,15rem)] shrink-0 flex-col items-center justify-center gap-4 border border-border bg-bg px-5 shadow-[0_1px_2px_rgba(7,44,44,0.04),0_8px_24px_rgba(7,44,44,0.06)] transition-[transform,box-shadow] duration-fast ease-out hover:-translate-y-[3px] hover:shadow-[0_4px_10px_rgba(7,44,44,0.08),0_18px_44px_rgba(7,44,44,0.12)]"
     >
       {/* Fixed-height logo box so the per-logo cap (c.h) sets the optical size
-          consistently; alt is empty because the visible name carries the label. */}
+          consistently; alt is empty because the visible name carries the label.
+
+          The <img> is deliberately NOT loading="lazy": this band is a
+          transform-animated marquee, and Chrome scores native lazy-loading off
+          the pre-transform layout box. The track is far taller than its
+          overflow-hidden viewport, so every card past the first screenful is
+          judged out-of-view and never loads — and the transform that carries it
+          into sight does not re-trigger the check, so the badges stayed blank
+          for the whole loop. fetchPriority="low" keeps them from competing with
+          the hero for bandwidth. */}
       <div className="flex h-[6.25rem] items-center justify-center">
         <img
           src={`/images/certifications/${c.file}`}
           alt=""
           width={170}
           height={100}
-          loading="lazy"
+          fetchPriority="low"
           decoding="async"
           style={{ maxHeight: c.h }}
           className="max-h-full w-auto max-w-full object-contain"
