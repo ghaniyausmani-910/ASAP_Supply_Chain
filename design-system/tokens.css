@@ -1,0 +1,353 @@
+/* ============================================================================
+   ASAP Supply Chain — Design Tokens
+   Direction: "Editorial Utility" — extracted & adapted from vooma.com
+   ----------------------------------------------------------------------------
+   SOURCE OF TRUTH. Framework-agnostic CSS custom properties.
+   Layer 1 = primitives (raw values). Layer 2 = semantic (role-based, themable).
+   Components consume SEMANTIC tokens only — never a raw --cream-500 in a button.
+
+   Theme model:
+     :root                 → LIGHT theme (cream canvas) = default
+     [data-theme="dark"]   → DARK theme (deep forest green sections)
+     .theme-dark           → same, as a class you can drop on any <section>
+
+   See DESIGN.md for rationale, usage rules, and component patterns.
+   ============================================================================ */
+
+:root {
+  /* ==========================================================================
+     LAYER 1 — PRIMITIVES  (raw palette, never used directly in components)
+     Hex + the source RGB from vooma.com noted for provenance.
+     ========================================================================== */
+
+  /* Cream / canvas ramp -------------------------------------------------- */
+  --cream-050: #fdfefb;
+  --cream-100: #f8faf0;              /* rgb(248,250,240) — Vooma body canvas */
+  --cream-200: #eff0e2;
+  --sand-300:  #e6e6d1;              /* rgb(230,230,209) — Vooma secondary surface */
+  --sand-400:  #d6d7bf;
+
+  /* Forest / green ramp (the dark end) ----------------------------------- */
+  --forest-900: #072c2c;             /* rgb(7,44,44)   — Vooma deepest dark section */
+  --forest-800: #0d3a39;
+  --pine-700:   #255453;             /* rgb(37,84,83)  — Vooma raised dark surface */
+  --pine-600:   #499593;             /* rgb(73,149,147)— accent hairline on dark */
+  --teal-400:   #7de1df;             /* rgb(125,225,223)— bright data/teal accent */
+
+  /* Neutral ink ---------------------------------------------------------- */
+  --black:      #000000;             /* rgb(0,0,0)     — primary text on cream */
+  --ink-900:    #141414;
+  --ink-800:    #222222;             /* rgb(34,34,34)  — soft near-black */
+  --olive-600:  #616659;             /* rgb(97,102,89) — muted text on light (5.6:1 on cream) */
+  --sage-400:   #b5b9a6;             /* rgb(181,185,166)— Vooma's mute; borders/large-text only on dark */
+  --sage-300:   #c9ccbe;             /* lightened — muted body text on dark: AA on forest (9.2) AND pine (5.2) */
+
+  /* Accents -------------------------------------------------------------- */
+  /* LIME is the signal color. It is high-luminance, so it only works ON DARK:
+     on cream the accent flips to a FOREST surface with a CREAM label (see trio). */
+  --lime-300:   #d0ffa8;             /* rgb(208,255,168)— THE accent (on dark: fill / on light: label) */
+  --lime-400:   #bff08a;             /* deeper mint — solid-fill hover on dark */
+  --lime-700:   #4d7c0f;             /* deep lime — the ONLY lime usable as text/bar ON CREAM (4.3:1) */
+
+  /* RETIRED — orange is no longer referenced by any semantic token. Kept for
+     provenance + easy rollback. Do not reintroduce as an accent. */
+  --orange-500: #ff5f02;             /* rgb(255,95,2)  — retired primary accent */
+  --orange-600: #e35402;             /* retired hover */
+
+  /* RED is not an accent. It carries exactly two meanings: required/validation
+     markers, and the AOG emergency CTA (aircraft-on-ground — the one genuinely
+     urgent action on the site). Never use it for emphasis or decoration; a
+     second red CTA would dilute the first. */
+  --red-600:    #c1121f;             /* rgb(193,18,31) — required/error text ON CREAM (5.8:1); AOG surface on light (white label 6.2:1) */
+  --red-700:    #9e0e19;             /* deepened — AOG hover on light */
+  --red-300:    #ff9b93;             /* rgb(255,155,147)— same role ON FOREST (7.3:1); AOG surface on dark (forest label 7.4:1) */
+  --red-400:    #ff7d73;             /* deepened — AOG hover on dark (forest label 6.1:1) */
+
+  --white:      #ffffff;
+
+  /* ==========================================================================
+     TYPE PRIMITIVES
+     Typeface: FK Grotesk (variable, 100–900) — Vooma's exact face.
+     FK Grotesk is COMMERCIAL. Ship it once licensed; until then the stack
+     falls through to "General Sans" (free, Fontshare) → Inter → system.
+     See DESIGN.md §Fonts for licensing + @font-face setup.
+     ========================================================================== */
+  --font-sans: "FK Grotesk", "General Sans", "Inter", "Helvetica Neue", Arial,
+    system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; /* for part #s / NSNs */
+
+  /* Weights — Vooma uses only 400 + 500. Keep this discipline. */
+  --fw-regular: 400;
+  --fw-medium:  500;   /* ALL headings, labels, buttons */
+  --fw-semibold: 600;  /* reserve for rare emphasis only */
+
+  /* Fluid type scale (base 16px). Display capped ≤ ~4.75rem on purpose. */
+  --fs-display: clamp(2.75rem, 1.6rem + 4.6vw, 4.75rem);  /* hero */
+  --fs-h1:      clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);  /* section title / big stat (~52px) */
+  --fs-h2:      clamp(1.75rem, 1.35rem + 1.6vw, 2.25rem);
+  --fs-h3:      1.375rem;   /* 22px */
+  --fs-subhead: 1.0625rem;  /* 17px — Vooma card/feature heading, weight 500 */
+  --fs-body-lg: 1.25rem;    /* 20px — hero sub / lead */
+  --fs-body:    1rem;       /* 16px */
+  --fs-body-sm: 0.9375rem;  /* 15px */
+  --fs-label:   0.75rem;    /* 12px — uppercase eyebrow / meta */
+  --fs-micro:   0.6875rem;  /* 11px */
+
+  /* Line heights */
+  --lh-display: 1.06;
+  --lh-heading: 1.12;
+  --lh-snug:    1.2;
+  --lh-body:    1.5;
+
+  /* Letter spacing — the signature: tight display, tracked uppercase labels */
+  --ls-display: -0.03em;
+  --ls-heading: -0.025em;
+  --ls-normal:  0;
+  --ls-label:   0.08em;   /* uppercase eyebrows / buttons */
+  --ls-wide:    0.1em;
+
+  /* ==========================================================================
+     SPACING — 4/8pt scale.  --space-12 (~120px) is the section rhythm.
+     ========================================================================== */
+  --space-0:  0;
+  --space-1:  0.25rem;   /* 4  */
+  --space-2:  0.5rem;    /* 8  */
+  --space-3:  0.75rem;   /* 12 */
+  --space-4:  1rem;      /* 16 */
+  --space-5:  1.5rem;    /* 24 */
+  --space-6:  2rem;      /* 32 */
+  --space-7:  2.5rem;    /* 40 */
+  --space-8:  3rem;      /* 48 */
+  --space-9:  4rem;      /* 64 */
+  --space-10: 5rem;      /* 80 */
+  --space-11: 6rem;      /* 96 */
+  --space-12: 7.5rem;    /* 120 — Vooma's ~118px section padding */
+
+  /* Vertical section rhythm (fluid) + horizontal page gutter */
+  --section-py: clamp(4rem, 8vw, 7.5rem);
+  --gutter:     clamp(1rem, 3vw, 3rem);
+
+  /* Layout widths */
+  --container-max:  120rem;  /* 1920 — outer content max (nav, tables, wide grids) */
+  --container-wide: 90rem;   /* 1440 — full-bleed / hero band */
+  --container-text: 54rem;   /* ~858 — narrow centered editorial column (Vooma) */
+  --measure:        68ch;    /* prose line-length cap (65–75ch) */
+
+  /* Hairline-grid gap — the signature "cells divided by 1px lines" look.
+     Put this gap on a grid/flex whose background is --color-border to draw the rules. */
+  --grid-hairline: 1px;
+
+  /* ==========================================================================
+     RADIUS — sharp corners ARE the identity. Default is 0.
+     ========================================================================== */
+  --radius-none: 0px;        /* buttons, cards, inputs, images — the default */
+  --radius-xs:   3px;        /* tiny chips / toggles only */
+  --radius-sm:   4px;
+
+  /* ==========================================================================
+     BORDERS — hairline. Structure comes from lines, not shadows.
+     ========================================================================== */
+  --border-hairline: 1px;
+  --border-strong:   2px;
+
+  /* ==========================================================================
+     ELEVATION — used sparingly (floating/sticky UI only). Flat by default.
+     ========================================================================== */
+  --shadow-none: none;
+  --shadow-sm:   0 4px 24px rgba(0, 0, 0, 0.20);
+  --shadow-lg:   0 16px 48px rgba(0, 0, 0, 0.18);
+
+  /* ==========================================================================
+     MOTION — ease-out only. No bounce/elastic (see DESIGN.md).
+     ========================================================================== */
+  --dur-fast: 150ms;
+  --dur:      250ms;
+  --dur-slow: 400ms;
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);   /* ease-out-expo */
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* ==========================================================================
+     Z-INDEX — semantic scale (never arbitrary 999/9999)
+     ========================================================================== */
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-backdrop: 1200;
+  --z-modal: 1300;
+  --z-toast: 1400;
+  --z-tooltip: 1500;
+
+  /* ==========================================================================
+     LAYER 2 — SEMANTIC (LIGHT / cream theme = default)
+     These are what components reference.
+     ========================================================================== */
+  --color-bg:            var(--cream-100);   /* page canvas */
+  --color-surface:       var(--sand-300);    /* raised panels, alt bands */
+  --color-surface-raised: var(--white);      /* floating cards, menus */
+
+  --color-ink:           var(--black);       /* primary text — 19.9:1 on cream ✓ AAA */
+  --color-ink-soft:      var(--ink-800);      /* 15.1:1 on cream ✓ AAA */
+  --color-muted:         var(--olive-600);   /* secondary text — 5.6:1 on cream, 4.7:1 on sand ✓ AA */
+  --color-border:        rgba(7, 44, 44, 0.14);  /* DECORATIVE separators only (exempt from 1.4.11) */
+  --color-border-strong: rgba(7, 44, 44, 0.28);
+  --color-border-control: var(--olive-600);  /* input/ghost/interactive boundary — 5.6:1 ≥3:1 ✓ 1.4.11 */
+
+  /* Accent surface on LIGHT = FOREST; its content = CREAM. On a cream page the
+     CTA/chip is a forest surface with a cream label — lime read too low-contrast
+     as a label here, so cream carries the text. Cream #f8faf0 on forest #072c2c
+     ≈ 14.2:1 ✓ AAA. */
+  --color-accent:        var(--forest-900);
+  --color-accent-hover:  var(--forest-800);
+  --color-on-accent:     var(--cream-100);
+
+  --color-focus:         var(--forest-900);  /* 14.2:1 on cream — NOT lime (lime fails 1.4.11 on cream) */
+  /* Forest wash, NOT lime: on cream a lime ring is near-invisible and reads as a
+     glow rather than "this control is active". 3.3:1 on cream ✓ 1.4.11.
+     Used by the global :focus-visible ring (links, buttons, cards) — NOT by
+     fields, which take the crisp doubled stroke below. */
+  --color-focus-halo:    rgba(7, 44, 44, 0.45);
+  /* A focused FIELD turns its own outer stroke forest green — the box grows a
+     stroke, it never gains an inner ring. 14.2:1 on cream ✓ 1.4.11. */
+  --color-focus-border:  var(--color-focus);
+
+  /* Required-field marker / validation. */
+  --color-required:      var(--red-600);     /* 5.8:1 on cream ✓ AA */
+
+  /* AOG emergency CTA — the ONLY non-validation use of red (see palette note).
+     Outlined by default: #c1121f label/border on cream ≈ 5.8:1 ✓ AA (border
+     ≥3:1 ✓ 1.4.11). Fills on hover: white on #9e0e19 ≈ 8.3:1 ✓ AAA. */
+  --color-emergency:       var(--red-600);
+  --color-emergency-hover: var(--red-700);
+  --color-on-emergency:    var(--white);
+
+  /* Inverse helpers (for a stray dark chip inside a light section) */
+  --color-inverse-bg:    var(--forest-900);
+  --color-inverse-ink:   var(--cream-100);
+}
+
+/* ============================================================================
+   DARK THEME — deep forest green sections (Vooma's dark bands)
+   Apply via <section data-theme="dark"> or class="theme-dark".
+   ============================================================================ */
+[data-theme="dark"],
+.theme-dark {
+  --color-bg:            var(--forest-900);
+  --color-surface:       var(--pine-700);
+  --color-surface-raised: var(--pine-700);
+
+  --color-ink:           var(--cream-100);   /* cream text — 14.2:1 on forest ✓ AAA */
+  --color-ink-soft:      var(--sage-300);
+  --color-muted:         var(--sage-300);     /* body mute — 9.2:1 on forest, 5.2:1 on pine ✓ AA both */
+  --color-border:        rgba(248, 250, 240, 0.15);  /* DECORATIVE separators only */
+  --color-border-strong: rgba(248, 250, 240, 0.30);
+  --color-border-control: var(--sage-400);   /* input/ghost boundary — 7.4:1 on forest, 4.2:1 on pine ≥3:1 ✓ */
+
+  /* Accent surface on DARK = solid LIME; its content = FOREST.
+     Forest #072c2c on lime #d0ffa8 ≈ 13:1 ✓ AAA. */
+  --color-accent:        var(--lime-300);
+  --color-accent-hover:  var(--lime-400);
+  --color-on-accent:     var(--forest-900);
+
+  --color-focus:         var(--teal-400);     /* 9.8:1 on forest ✓ */
+  --color-focus-halo:    rgba(208, 255, 168, 0.5);
+  /* Same contract as light: the focused field's own stroke turns teal. */
+  --color-focus-border:  var(--color-focus);
+
+  --color-required:      var(--red-300);      /* 7.3:1 on forest ✓ AA */
+
+  /* AOG flips like the accent does: on forest a deep red reads as a hole, so
+     the label/border go light-red (7.3:1 ✓ AA) and the hover fill is light-red
+     with a forest label (6.1:1 ✓ AA). */
+  --color-emergency:       var(--red-300);
+  --color-emergency-hover: var(--red-400);
+  --color-on-emergency:    var(--forest-900);
+
+  --color-inverse-bg:    var(--cream-100);
+  --color-inverse-ink:   var(--forest-900);
+
+  /* Apply the flipped roles to the subtree. Without this, descendants inherit
+     the LIGHT ink (black) from <body> and become unreadable on forest. */
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+
+/* ============================================================================
+   BASE — wire the tokens to the document.
+   ============================================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-normal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display / headings — one face, weight 500, tight tracking, balanced wrap */
+.display,
+h1, h2, h3 {
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-heading);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+.display { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+
+/* The signature eyebrow / meta label — uppercase, tracked, medium */
+.eyebrow,
+.label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+p { max-width: var(--measure); text-wrap: pretty; }
+
+/* Focus indicator — WCAG 2.4.7 + 2.4.11 + 1.4.11.
+   Uses a HIGH-CONTRAST color (never the lime accent, which fails 3:1 on cream).
+   3px ring + 2px offset gives a clear, un-clipped indicator; the lime halo
+   is decorative brand flavor and is NOT relied on for the contrast requirement. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-focus-halo);
+}
+/* Never leave users with only the low-contrast default ring */
+:focus { outline-color: var(--color-focus); }
+
+::selection { background: var(--lime-300); color: var(--forest-900); }
+
+/* Windows High Contrast / forced-colors — let the OS palette win, keep a visible focus */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid CanvasText; box-shadow: none; }
+  .btn-primary, .btn-ghost { border: 1px solid ButtonText; }
+}
+
+/* Respect an explicit request for more contrast: drop mutes toward the ink end */
+@media (prefers-contrast: more) {
+  :root       { --color-muted: var(--ink-800); --color-border: var(--color-border-strong); }
+  [data-theme="dark"], .theme-dark { --color-muted: var(--cream-100); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

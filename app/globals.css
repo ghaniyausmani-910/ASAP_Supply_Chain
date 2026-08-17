@@ -1,0 +1,430 @@
+/* ==========================================================================
+   ASAP Supply Chain — global stylesheet
+   Design tokens are the single source of truth (design-system/tokens.css).
+   postcss-import inlines the token file here; Tailwind layers build on top.
+   ========================================================================== */
+@import "../design-system/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------------------------------
+   BASE — a few document-level defaults that survive Tailwind preflight.
+   Headings are sized with utilities (text-display / text-h1 …), not bare tags.
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Let paragraphs inside forms/tables opt out of the global measure cap. */
+  th,
+  td,
+  li,
+  figcaption {
+    max-width: none;
+  }
+  ::selection {
+    background: var(--lime-300);
+    color: var(--forest-900);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-focus-halo);
+  }
+  /* Mono numerals stay tabular for column alignment in catalog tables. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+}
+
+/* --------------------------------------------------------------------------
+   COMPONENTS — the signature primitives from DESIGN.md §9.
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Primary CTA — the RFQ button. Square. Accent flips by theme: on light a
+     forest surface with a cream label (14.2:1); on dark a solid lime surface
+     with forest text (~13:1). Driven entirely by the --color-accent/
+     --color-on-accent trio, so this rule body needs no per-theme branching. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-none);
+    font-family: var(--font-sans);
+    font-size: var(--fs-label);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border: var(--border-hairline) solid var(--color-accent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  /* AOG emergency CTA — sits beside the primary RFQ button. SECONDARY by
+     construction: outlined, not filled, so Instant RFQ keeps the visual lead
+     and red reads as a signal rather than a second primary. It fills on hover.
+     Red is load-bearing here (aircraft-on-ground) and is the only red control
+     on the site — never more than one per view. */
+  .btn-emergency {
+    background: transparent;
+    color: var(--color-emergency);
+    border: var(--border-hairline) solid var(--color-emergency);
+  }
+  .btn-emergency:hover:not(:disabled) {
+    background: var(--color-emergency-hover);
+    color: var(--color-on-emergency);
+    border-color: var(--color-emergency-hover);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+    border: var(--border-hairline) solid var(--color-border-control);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-bg);
+    border-color: var(--color-ink);
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--fs-micro);
+  }
+
+  /* The signature hairline grid — cells divided by 1px rules. */
+  .hairline-grid {
+    display: grid;
+    gap: var(--grid-hairline);
+    background: var(--color-border);
+  }
+  .hairline-grid > * {
+    background: var(--color-bg);
+  }
+
+  /* Ragged-last-row variant of .hairline-grid.
+     The gap-over-tinted-background trick draws its rules with the CONTAINER's
+     background, which means any track the items DON'T fill paints as a stray
+     grey block — five articles across four auto-fit columns leaves three.
+     Where the item count can't be guaranteed to fill the last row (article
+     listings, credential lists, anything auto-fit), draw each cell's rule as
+     an outward 1px shadow instead: adjacent shadows meet exactly across the
+     1px gap so the rules stay continuous, the outer edge gets its own rule for
+     free, and empty tracks stay invisible.
+     Cells still set their own background — that's what lets the same grid sit
+     on a cream band and a sand one. */
+  .hairline-cells {
+    display: grid;
+    gap: var(--grid-hairline);
+  }
+  .hairline-cells > * {
+    box-shadow: 0 0 0 var(--border-hairline) var(--color-border);
+  }
+
+  /* Text input / select — square, hairline, control-strength border. */
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-raised);
+    color: var(--color-ink);
+    border: var(--border-hairline) solid var(--color-border-control);
+    border-radius: var(--radius-none);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    line-height: 1.3;
+    transition: border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  /* A bordered group that holds its own bare controls — search box + icon,
+     part-number + qty stepper + submit, filter bar. Same skin as .field; the
+     GROUP, not the inner input, owns the focus treatment. */
+  .field-group {
+    display: flex;
+    align-items: center;
+    background: var(--color-surface-raised);
+    border: var(--border-hairline) solid var(--color-border-control);
+    border-radius: var(--radius-none);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  /* Rule-only field — the same control as .field with the box dropped to a
+     single bottom hairline. For open, editorial compositions where a boxed
+     input would read as chrome pasted into the layout (the footer's quick-quote
+     band). Same contract as .field-group: the WRAPPER owns the focus treatment
+     and the inner control's own ring is nulled, so the stroke never doubles up
+     as a rectangle floating inside a rule. */
+  .field-underline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding-block: var(--space-2);
+    background: transparent;
+    border: 0;
+    border-bottom: var(--border-hairline) solid var(--color-border-control);
+    border-radius: var(--radius-none);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .field-underline:hover {
+    border-bottom-color: var(--color-ink);
+  }
+  .field-underline :is(input, textarea) {
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: var(--fs-body);
+    line-height: 1.3;
+  }
+  .field-underline :is(input, textarea)::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  /* FOCUS — the field's own outer stroke turns focus-green and doubles to 2px
+     (border + a 1px outward shadow). Never an inner ring: a halo drawn by the
+     input inside a wrapper reads as a second stroke floating in the box.
+     :focus-within so wrapper fields (the quantity stepper, where the .field is
+     a div around the −/input/+ group) highlight as a whole. */
+  .field:focus,
+  .field:focus-within,
+  .field-group:focus-within {
+    outline: none;
+    border-color: var(--color-focus-border);
+    box-shadow: 0 0 0 1px var(--color-focus-border);
+  }
+  /* Same promise, one edge: the rule turns focus-coloured and doubles to 2px.
+     A full ring here would redraw the box the variant exists to remove. */
+  .field-underline:focus-within {
+    outline: none;
+    border-bottom-color: var(--color-focus-border);
+    box-shadow: 0 1px 0 0 var(--color-focus-border);
+  }
+
+  /* Inner controls fill the box, so any ring of their own can only render
+     INSIDE it — null it and let the group's stroke speak for them. */
+  .field:focus-within :is(input, textarea):focus,
+  .field:focus-within :is(input, textarea):focus-visible,
+  .field-group :is(input, textarea):focus,
+  .field-group :is(input, textarea):focus-visible,
+  .field-underline :is(input, textarea):focus,
+  .field-underline :is(input, textarea):focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  /* Segmented buttons (± steppers, scope select, submit) keep an indicator —
+     the group stroke says "active", this says WHICH segment has the focus.
+     Inset, so it stays inside the group's own stroke. currentColor, so the
+     ring tracks the segment's own label color and stays legible on both a
+     transparent segment (ink) and the accent-filled submit (on-accent). */
+  .field:focus-within button:focus-visible,
+  .field-group button:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  /* Footer list link — sage at rest, cream on hover, so the column heading
+     stays the strong element and the list recedes under it.
+     The block padding is a target-size measure, not decoration: 15px text at
+     1.5 leading is a ~22px hit area, under 2.5.8's 24px floor. Padding takes it
+     to ~28px, and the lists pull their gap in by the same amount so the column
+     is exactly as tall as it was. */
+  .footer-link {
+    display: inline-block;
+    padding-block: 3px;
+    color: var(--color-muted);
+    font-size: var(--fs-body-sm);
+    line-height: 1.5;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .footer-link:hover {
+    color: var(--color-ink);
+  }
+
+  /* Centered content column helpers. */
+  .container-max {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-text {
+    max-width: var(--container-text);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .container-wide {
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   UTILITIES — motion. Ease-out only. All reveals enhance a visible default.
+   -------------------------------------------------------------------------- */
+@layer utilities {
+  .eyebrow {
+    font-size: var(--fs-label);
+    font-weight: var(--fw-medium);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Reveal-on-scroll: content is visible by default; JS adds [data-reveal]
+     to opt in, and [data-revealed] plays the entrance. Headless/no-JS see
+     the final state. */
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="up"]:not([data-revealed]) {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    [data-reveal="fade"]:not([data-revealed]) {
+      opacity: 0;
+    }
+    [data-reveal] {
+      transition: opacity var(--dur-slow) var(--ease-out),
+        transform var(--dur-slow) var(--ease-out);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+  }
+
+  /* Data-viz bar motif — a row of thin bars, one growing to the accent. The
+     emphasized bar uses var(--color-accent), so it is lime on forest bands and
+     forest on cream bands — always high-contrast, never lime-on-cream. */
+  @keyframes bar-grow {
+    from {
+      transform: scaleY(0.04);
+    }
+    to {
+      transform: scaleY(var(--bar-scale, 1));
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Continuous marquee — a slow, seamless left drift. The track holds two
+     identical copies of the content; translateX(-50%) advances exactly one
+     copy, so the loop has no seam. Soft-fade the edges so cards enter/leave
+     the band instead of being hard-clipped. Hover / focus pauses it; the
+     global reduced-motion rule freezes it to a static row. */
+  .marquee-viewport {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  }
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 45s) linear infinite;
+    will-change: transform;
+  }
+  .marquee-viewport:hover .marquee-track,
+  .marquee-viewport:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+  /* No auto-drift means the frozen track would strand everything past the first
+     viewport off-screen — let the band scroll horizontally instead, and drop the
+     mask so nothing looks clipped. The duplicate half stays but simply reads as
+     more of the same list to scroll through. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  /* Vertical marquee — the Manufacturers band (§6.7). Same seamless-loop trick
+     as the horizontal one, on the Y axis: the track holds two identical card
+     stacks and drifts up by exactly one stack (translateY(-50%)), so the loop
+     has no seam. Cards run edge to edge and hard-clip at the viewport (i.e. the
+     section) top and bottom — no fade, they simply pass out of the section.
+     Hover / focus-within pauses; reduced-motion freezes it AND turns the band
+     into a natively scrollable list (the duplicate stack is dropped so nothing
+     repeats). */
+  @keyframes marquee-y {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+  .marquee-viewport-y {
+    overflow: hidden;
+  }
+  .marquee-track-y {
+    animation: marquee-y var(--marquee-duration, 44s) linear infinite;
+    will-change: transform;
+  }
+  /* Pause only when a card itself is hovered (or focused), not when the mouse
+     merely enters the section band. */
+  .marquee-track-y:has(a:hover),
+  .marquee-viewport-y:focus-within .marquee-track-y {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport-y {
+      overflow-y: auto;
+    }
+    /* No motion means the second stack would just be a duplicate to scroll
+       past — hide it and let the real list scroll. */
+    .marquee-track-y > [data-marquee-clone] {
+      display: none;
+    }
+  }
+}

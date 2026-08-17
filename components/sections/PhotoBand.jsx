@@ -1,0 +1,79 @@
+import Reveal from "@/components/ui/Reveal";
+
+// Full-bleed photographic band (DESIGN.md §5.4 "full-bleed hero" archetype,
+// reused mid-page). A single decisive photograph running edge to edge, with a
+// forest scrim carrying an overlaid caption — the rhythm break that keeps a
+// long content page from reading as an unbroken column of type.
+//
+// The scrim is a real legibility floor, not decoration: it only covers the
+// bottom third and the caption sits on ~14:1 cream-on-forest inside it.
+//
+// The photo is genuine facility documentation, not stock aviation romance
+// (PRODUCT.md anti-references) — which is why the caption states where and what
+// it is rather than gesturing at a mood.
+
+export default function PhotoBand({
+  src,
+  srcSmall,
+  alt,
+  width,
+  height,
+  caption,
+  captionMeta,
+  // Above-the-fold bands pass priority so the LCP image isn't lazy-loaded.
+  priority = false,
+  // 21/9 is the default cinematic strip; `aspect` overrides for taller crops.
+  aspect = "aspect-[16/9] sm:aspect-[21/9]",
+  // Cropping a 3:2 photograph to 21:9 throws away a lot of height, so the band
+  // needs to be told where the subject actually is. Defaults to centre.
+  objectPosition,
+}) {
+  return (
+    <Reveal variant="fade" as="section" className="relative bg-[var(--forest-900)]">
+      <figure className={`relative w-full overflow-hidden ${aspect}`}>
+        <img
+          src={src}
+          srcSet={srcSmall ? `${srcSmall} 900w, ${src} 1600w` : undefined}
+          sizes="100vw"
+          alt={alt}
+          width={width}
+          height={height}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          decoding="async"
+          style={objectPosition ? { objectPosition } : undefined}
+          className="h-full w-full object-cover"
+        />
+
+        {caption ? (
+          <>
+            {/* Bottom scrim only — the photograph stays the subject. It runs
+                deeper and denser on narrow screens, where the caption wraps to
+                three or four lines and can otherwise land on a bright part of
+                the frame with nothing behind it. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[78%] bg-gradient-to-t from-[rgba(7,44,44,0.94)] via-[rgba(7,44,44,0.6)] to-transparent sm:h-[55%] sm:from-[rgba(7,44,44,0.88)] sm:via-[rgba(7,44,44,0.42)]"
+            />
+            {/* Colours come from the fixed palette scale rather than the
+                semantic theme tokens: data-theme="dark" would also paint a
+                solid forest background over the photograph it is captioning.
+                Cream on the scrimmed image clears AA comfortably.
+                NB: use the named `text-cream-100` utility, not
+                `text-[var(--cream-100)]` — Tailwind can't tell whether an
+                arbitrary `text-[…]` is a colour or a font-size, and silently
+                drops the colour. */}
+            <figcaption className="container-max absolute inset-x-0 bottom-0 pb-6 sm:pb-8">
+              <p className="max-w-measure text-balance text-subhead font-medium text-cream-100 sm:text-h3">
+                {caption}
+              </p>
+              {captionMeta ? (
+                <p className="mt-1.5 font-mono text-body-sm text-sage-300">{captionMeta}</p>
+              ) : null}
+            </figcaption>
+          </>
+        ) : null}
+      </figure>
+    </Reveal>
+  );
+}
