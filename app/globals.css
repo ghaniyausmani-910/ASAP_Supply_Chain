@@ -157,6 +157,86 @@
     box-shadow: 0 0 0 var(--border-hairline) var(--color-border);
   }
 
+  /* About → "What we hold ourselves to" (components/about/ValuePanel.jsx).
+     A ruled list of claims driving one photograph. The rows react to the
+     pointer but are not focusable, so nothing here may be the sole carrier of
+     meaning — the photograph is decorative and the copy says everything. */
+  .values-row {
+    position: relative;
+    padding-block: var(--space-6);
+  }
+  /* Everything below is the ACTIVE-ROW treatment, and it only exists from `lg`
+     up — that is where the photo panel is, and where a pointer exists to move
+     between rows. Below it, one row permanently wearing the active state would
+     be emphasis that means nothing, since the stacked layout already pairs every
+     claim with its own photograph. */
+  @media (min-width: 1024px) {
+    /* The row's hairline redrawn in ink and wiped in from the left: the data-viz
+       bar motif (DESIGN.md §6) doing interaction work instead of decoration.
+       It overlays the border-t the row already carries, so filling it shifts
+       nothing. Deliberately NOT the lime accent — lime means "submit an RFQ". */
+    .values-row::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: calc(-1 * var(--border-hairline));
+      height: var(--border-hairline);
+      background: var(--color-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--dur-slow) var(--ease-out);
+    }
+    .values-row[data-active]::after {
+      transform: scaleX(1);
+    }
+
+    /* The active row GAINS contrast rather than the inactive rows losing it:
+       --color-muted already sits at its 4.5:1 floor and has nothing to give. */
+    .values-row-body {
+      transition: color var(--dur) var(--ease-out);
+    }
+    .values-row[data-active] .values-row-body {
+      color: var(--color-ink);
+    }
+  }
+
+  /* The incoming photograph WIPES in from the left, in the same direction and
+     over the same duration as the row rule above it — one gesture, two places.
+     Not an opacity crossfade: dissolving one photograph into another shows both
+     at half strength through the middle of the transition, which reads as a
+     double exposure. A wipe never shows two frames in the same pixel.
+     [data-state="under"] is the frame that WAS showing; it stays fully drawn one
+     layer down so the wipe reveals a photograph rather than the forest field.
+     Everything else is clipped away, and only the entering frame transitions —
+     which is why leaving a state is instant and invisible (it happens beneath
+     the layer on top of it). */
+  .values-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: inset(0 100% 0 0);
+    z-index: 0;
+  }
+  .values-photo[data-state="under"] {
+    clip-path: inset(0);
+    z-index: 1;
+  }
+  .values-photo[data-state="in"] {
+    clip-path: inset(0);
+    z-index: 2;
+    transition: clip-path var(--dur-slow) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .values-row::after,
+    .values-row-body,
+    .values-photo[data-state="in"] {
+      transition: none;
+    }
+  }
+
   /* Text input / select — square, hairline, control-strength border. */
   .field {
     width: 100%;

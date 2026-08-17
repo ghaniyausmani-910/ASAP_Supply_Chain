@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ASAP Supply Chain — Logo Lab</title>
+
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Space+Grotesk:wght@400;500;700&family=Saira+Semi+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap" />
+
+<!-- Generated copy of design-system/tokens.css (see prep-mark.mjs) -->
+<link rel="stylesheet" href="./tokens.css" />
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+
+  /* ---- lab chrome (deliberately neutral so it never competes with the specimens) ---- */
+  .lab-head {
+    position: sticky; top: 0; z-index: 1100;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-strong);
+    padding: 14px clamp(16px, 4vw, 48px);
+    display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline;
+  }
+  .lab-head h1 { margin: 0; font-size: 15px; letter-spacing: -0.02em; font-weight: 500; }
+  .lab-nav { display: flex; flex-wrap: wrap; gap: 16px; margin-left: auto; }
+  .lab-nav a {
+    font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label);
+    font-weight: 500; color: var(--color-muted); text-decoration: none;
+  }
+  .lab-nav a:hover { color: var(--color-ink); }
+
+  .status {
+    font-size: var(--fs-micro); letter-spacing: 0.04em; text-transform: uppercase;
+    font-weight: 500; padding: 3px 8px; border: 1px solid var(--color-border-strong);
+  }
+  .status.warn { color: var(--red-700); border-color: var(--red-600); }
+  .status.ok   { color: var(--lime-700); border-color: var(--lime-700); }
+
+  section { padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--color-border); }
+  .sec-head { margin-bottom: 40px; max-width: 68ch; }
+  .sec-num {
+    font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label);
+    font-weight: 500; color: var(--color-muted); display: block; margin-bottom: 10px;
+  }
+  .sec-head h2 { margin: 0 0 10px; font-size: var(--fs-h2); font-weight: 500; letter-spacing: var(--ls-heading); }
+  .sec-head p { margin: 0; color: var(--color-muted); font-size: var(--fs-body-sm); line-height: 1.5; }
+
+  /* ---- candidate label ---- */
+  .cand-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .cand-idx {
+    font-family: var(--font-mono); font-size: var(--fs-micro); font-weight: 500;
+    background: var(--color-accent); color: var(--color-on-accent); padding: 2px 6px;
+  }
+  .cand-name { font-size: var(--fs-body-sm); font-weight: 500; letter-spacing: -0.01em; }
+  .cand-spec { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--color-muted); }
+  .cand-track {
+    font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label);
+    font-weight: 500; color: var(--color-muted);
+  }
+  .cand-note { font-size: var(--fs-body-sm); color: var(--color-muted); margin: 0 0 18px; max-width: 62ch; }
+  .font-flag { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--red-700); font-weight: 500; }
+
+  /* ---- the lockup primitive ---- */
+  .lockup { display: inline-flex; align-items: center; gap: var(--lk-gap, 18px); }
+  .lockup.stacked { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .lockup .wm { display: flex; flex-direction: column; line-height: 1; }
+  .lockup .wm-main { white-space: nowrap; line-height: 0.95; }
+  .lockup .wm-sub {
+    font-family: var(--font-sans); font-weight: 500; text-transform: uppercase;
+    letter-spacing: var(--ls-label); color: var(--color-muted); white-space: nowrap;
+    margin-top: 0.7em;
+  }
+
+  /* mark rendering — two treatments */
+  .mark { display: block; flex: none; }
+  .mark-img { object-fit: contain; }
+  .mark-fill {
+    background-color: var(--mark-color, var(--color-accent));
+    -webkit-mask-position: center; mask-position: center;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-size: contain; mask-size: contain;
+  }
+  .mark-svg path, .mark-svg circle, .mark-svg polygon { vector-effect: non-scaling-stroke; }
+
+  /* ---- panels ---- */
+  .specimen {
+    padding: clamp(18px, 2.4vw, 30px) clamp(20px, 3vw, 40px);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    display: flex; align-items: center; min-height: 132px;
+    overflow-x: auto;
+  }
+  .stack > * + * { margin-top: 24px; }
+  .stack-lg > * + * { margin-top: 34px; }
+
+  /* Section 1 is a comparison, so it must be dense enough to see several
+     candidates at once — the note moves onto the label row rather than
+     pushing the next specimen off screen. */
+  .cand-label .cand-note-inline {
+    font-size: var(--fs-micro); color: var(--color-muted); margin-left: auto;
+    max-width: 46ch; text-align: right; line-height: 1.45;
+  }
+  @media (max-width: 1100px) { .cand-label .cand-note-inline { max-width: 100%; text-align: left; margin-left: 0; } }
+
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--color-border-strong); border: 1px solid var(--color-border-strong); }
+  .grid4 > .cell { background: var(--color-bg); padding: 32px 24px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; justify-content: center; min-height: 150px; overflow-x: auto; }
+  .cell-tag {
+    font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: var(--ls-label);
+    font-weight: 500; color: var(--color-muted);
+  }
+
+  /* mock header bar — mirrors SiteHeader.jsx: 68px tall, logo left, links right */
+  .mockbar {
+    height: 68px; display: flex; align-items: center; gap: 32px;
+    padding: 0 24px; border: 1px solid var(--color-border-strong);
+    background: var(--color-bg); overflow-x: auto;
+  }
+  .mockbar .links { margin-left: auto; display: flex; gap: 26px; flex: none; }
+  .mockbar .links span { font-size: var(--fs-body-sm); font-weight: 500; letter-spacing: -0.01em; color: var(--color-ink); }
+  .mockbar .cta {
+    flex: none; font-size: var(--fs-label); font-weight: 500; text-transform: uppercase;
+    letter-spacing: var(--ls-label); padding: 10px 16px;
+    background: var(--color-accent); color: var(--color-on-accent);
+  }
+
+  /* contact sheet — the whole field in one screen */
+  .sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--color-border-strong); border: 1px solid var(--color-border-strong); }
+  .sheet-cell { background: var(--color-bg); padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; overflow-x: auto; }
+  .sheet-cell .cand-label { margin-bottom: 0; }
+  @media (max-width: 900px) { .sheet { grid-template-columns: 1fr; } }
+
+  .sizerow { display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .sizecell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .sizecell .n { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--color-muted); }
+  .gray { filter: grayscale(1); }
+
+  @media (max-width: 900px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="lab-head">
+  <h1>ASAP Supply Chain — Logo Lab</h1>
+  <span id="mark-status" class="status">checking mark…</span>
+  <nav class="lab-nav">
+    <a href="#sheet">0 · Contact sheet</a>
+    <a href="#shootout">1 · Font shootout</a>
+    <a href="#header">2 · Header reality</a>
+    <a href="#color">3 · Color</a>
+    <a href="#stress">4 · Stress</a>
+    <a href="#variants">5 · Variants</a>
+  </nav>
+</header>
+
+<section id="sheet">
+  <div class="sec-head">
+    <span class="sec-num">Section 0</span>
+    <h2>Contact sheet</h2>
+    <p>All nine candidates in one view, same mark, same size. Scan this first to narrow the field,
+       then use Section 1 for the full-size look at whichever two or three survive.</p>
+  </div>
+  <div id="sheet-body" class="sheet"></div>
+</section>
+
+<section id="shootout">
+  <div class="sec-head">
+    <span class="sec-num">Section 1</span>
+    <h2>Font shootout</h2>
+    <p>Every candidate at hero scale, identical treatment — forest-filled mark on cream — so the only
+       variable is the typeface. This is where the wordmark gets chosen. Judge the relationship
+       between the mark's geometry and the letterforms, and how "ASAP" sits against "SUPPLY CHAIN".</p>
+  </div>
+  <div id="shootout-body" class="stack-lg"></div>
+</section>
+
+<section id="header">
+  <div class="sec-head">
+    <span class="sec-num">Section 2</span>
+    <h2>Header reality check</h2>
+    <p>The same candidates at the size they will actually be used — a 36px mark in the real 68px bar,
+       next to real nav links and the RFQ button. Hero scale flatters everything; this is the test
+       that eliminates. Watch for the wordmark going muddy, out-tracking its space, or crowding the nav.</p>
+  </div>
+  <div id="header-body" class="stack"></div>
+</section>
+
+<section id="color">
+  <div class="sec-head">
+    <span class="sec-num">Section 3</span>
+    <h2>Color treatment</h2>
+    <p>Each candidate in four treatments: the blue mark as generated, versus the mark recolored to the
+       locked accent, on both cream and forest. The system's rule is a theme flip — forest on cream,
+       lime on forest — and lime is never placed on cream. The blue columns show what adopting a new
+       brand color would actually look like next to the palette.</p>
+  </div>
+  <div id="color-body" class="stack-lg"></div>
+</section>
+
+<section id="stress">
+  <div class="sec-head">
+    <span class="sec-num">Section 4</span>
+    <h2>Small-size &amp; grayscale stress</h2>
+    <p>The mark alone at favicon sizes, and every lockup at 20px cap height. A mark with fine exhaust
+       strokes and a ribbon is at real risk of turning to mud at 16px — if it does, the mark needs
+       simplifying, which is better to learn now than after the font is locked around it.</p>
+  </div>
+  <div id="stress-body" class="stack-lg"></div>
+</section>
+
+<section id="variants">
+  <div class="sec-head">
+    <span class="sec-num">Section 5</span>
+    <h2>Lockup variants</h2>
+    <p>Horizontal, stacked, mark-only, and the version carrying the "an ASAP Semiconductor company"
+       descender — shown for the three leading candidates.</p>
+  </div>
+  <div id="variants-body" class="stack-lg"></div>
+</section>
+
+<script type="module">
+/* ==========================================================================
+   Candidates. Every face is free and self-hostable — deliberately, so we do
+   not repeat the FK Grotesk situation where the named face never resolves.
+   `adj` visually normalizes cap height across faces (condensed needs a bump).
+   ========================================================================== */
+const CANDIDATES = [
+  { id:'gs-caps-08', track:'A', name:'General Sans', family:"'General Sans'",
+    spec:'500 · CAPS · +0.08em', adj:1.00,
+    style:{ fontWeight:500, textTransform:'uppercase', letterSpacing:'0.08em' },
+    note:"The house face in the system's own --ls-label treatment, scaled up. Maximum coherence — and it upgrades for free the day FK Grotesk is licensed." },
+
+  { id:'gs-caps-04', track:'A', name:'General Sans', family:"'General Sans'",
+    spec:'500 · CAPS · +0.04em', adj:1.00,
+    style:{ fontWeight:500, textTransform:'uppercase', letterSpacing:'0.04em' },
+    note:"Same face, tighter track. Reads as a nameplate rather than an eyebrow." },
+
+  { id:'gs-sent', track:'A', name:'General Sans', family:"'General Sans'",
+    spec:'600 · Sentence · −0.025em', adj:1.06,
+    style:{ fontWeight:600, textTransform:'none', letterSpacing:'-0.025em' },
+    note:"The --ls-heading treatment. The sentence-case control, kept so the all-caps decision is tested rather than assumed." },
+
+  { id:'archivo', track:'B', name:'Archivo', family:"'Archivo'",
+    spec:'600 · CAPS · +0.02em', adj:0.98,
+    style:{ fontWeight:600, textTransform:'uppercase', letterSpacing:'0.02em', fontVariationSettings:"'wdth' 100" },
+    note:"Sturdy grotesque with wide apertures — a US-industrial register that suits defense procurement." },
+
+  { id:'archivo-exp', track:'B', name:'Archivo Expanded', family:"'Archivo'",
+    spec:"600 · CAPS · wdth 125", adj:0.98,
+    style:{ fontWeight:600, textTransform:'uppercase', letterSpacing:'0.01em', fontVariationSettings:"'wdth' 125" },
+    note:"The engineering-nameplate end of the range. The widest option — test whether it survives the header bar." },
+
+  { id:'space', track:'B', name:'Space Grotesk', family:"'Space Grotesk'",
+    spec:'500 · CAPS · +0.04em', adj:1.00,
+    style:{ fontWeight:500, textTransform:'uppercase', letterSpacing:'0.04em' },
+    note:"Technical grotesk with distinctive letterforms. More character, but a strong personality to place beside an already-busy mark." },
+
+  { id:'saira', track:'B', name:'Saira Semi Condensed', family:"'Saira Semi Condensed'",
+    spec:'600 · CAPS · +0.05em', adj:1.10,
+    style:{ fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' },
+    note:"Aerospace/motorsport register. The condensed width handles the long two-word name without crowding." },
+
+  { id:'plex-cond', track:'B', name:'IBM Plex Sans Condensed', family:"'IBM Plex Sans Condensed'",
+    spec:'600 · CAPS · +0.05em', adj:1.08,
+    style:{ fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' },
+    note:"Pairs with the IBM Plex Mono already carrying NSN, CAGE and part numbers across the catalog." },
+
+  { id:'instrument', track:'B', name:'Instrument Sans', family:"'Instrument Sans'",
+    spec:'600 · CAPS · +0.05em', adj:1.02,
+    style:{ fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' },
+    note:"Neutral modern grotesque — the control against which the more characterful faces are judged." },
+];
+
+const FINALISTS = ['gs-caps-04', 'archivo-exp', 'saira'];
+
+const WORDMARK = 'ASAP Supply Chain';
+const SUBLINE  = 'an ASAP Semiconductor company';
+
+/* ==========================================================================
+   Mark rendering. Real artwork when prep-mark.mjs has run; otherwise a
+   silhouette stand-in matching the generated mark's proportions
+   (segmented ring · isometric cube with up-arrow · ribbon · exhaust).
+   ========================================================================== */
+const MARK = { alpha: './mark/asap-mark-alpha.png', mask: './mark/asap-mark-mask.png', ready: false };
+const RATIO = 386 / 418;   // source mark aspect (w/h)
+
+function placeholderSVG(size, color) {
+  const w = Math.round(size * RATIO);
+  return `<svg class="mark mark-svg" width="${w}" height="${size}" viewBox="0 0 100 108"
+       fill="none" xmlns="http://www.w3.org/2000/svg" style="color:${color}" aria-hidden="true">
+    <circle cx="50" cy="45" r="37" stroke="currentColor" stroke-width="5" opacity=".55"
+            stroke-dasharray="30 9 46 9 46 9" stroke-linecap="butt"/>
+    <path d="M6 52 L30 44 L30 60 L6 68 Z"  fill="currentColor" opacity=".45"/>
+    <path d="M94 52 L70 44 L70 60 L94 68 Z" fill="currentColor" opacity=".45"/>
+    <path d="M50 16 L74 29 L74 55 L50 68 L26 55 L26 29 Z" stroke="currentColor" stroke-width="5"
+          stroke-linejoin="round" fill="none"/>
+    <path d="M26 29 L50 42 L74 29 M50 42 L50 68" stroke="currentColor" stroke-width="4"
+          stroke-linejoin="round"/>
+    <path d="M62 45 L62 33 M57.5 37 L62 32.5 L66.5 37" stroke="currentColor" stroke-width="3.4"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 70 L53 86 L50 106 L47 86 Z" fill="currentColor"/>
+    <path d="M38 66 L41 82 L38 96 L35 82 Z"  fill="currentColor" opacity=".8"/>
+    <path d="M62 66 L65 82 L62 96 L59 82 Z"  fill="currentColor" opacity=".8"/>
+  </svg>`;
+}
+
+/**
+ * @param {number} size  height in px
+ * @param {'blue'|'fill'} treatment  as-generated, or painted with a token color
+ * @param {string} color CSS color for the 'fill' treatment
+ */
+function mark(size, treatment = 'fill', color = 'var(--color-accent)') {
+  const w = Math.round(size * RATIO);
+  if (!MARK.ready) {
+    return placeholderSVG(size, treatment === 'blue' ? '#2f6fd0' : color);
+  }
+  if (treatment === 'blue') {
+    return `<img class="mark mark-img" src="${MARK.alpha}" width="${w}" height="${size}"
+              style="width:${w}px;height:${size}px" alt="" />`;
+  }
+  return `<span class="mark mark-fill" style="width:${w}px;height:${size}px;--mark-color:${color};
+            -webkit-mask-image:url(${MARK.mask});mask-image:url(${MARK.mask})"></span>`;
+}
+
+/* ---- lockup builder ---------------------------------------------------- */
+function styleStr(o) {
+  return Object.entries(o).map(([k, v]) =>
+    `${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}:${v}`).join(';');
+}
+
+/**
+ * @param {object} c        candidate
+ * @param {number} markSize mark height px
+ * @param {object} opts     { treatment, color, sub, stacked, subSize }
+ */
+function lockup(c, markSize, opts = {}) {
+  const { treatment = 'fill', color = 'var(--color-accent)', sub = false, stacked = false } = opts;
+  const fs = markSize * 0.30 * c.adj;
+  const gap = Math.max(8, markSize * 0.20);
+  const wmStyle = styleStr({
+    fontFamily: `${c.family}, sans-serif`,
+    fontSize: `${fs.toFixed(2)}px`,
+    color: 'var(--color-ink)',
+    ...c.style,
+  });
+  const subStyle = `font-size:${Math.max(8, fs * 0.235).toFixed(2)}px`;
+  return `<span class="lockup${stacked ? ' stacked' : ''}" style="--lk-gap:${gap.toFixed(0)}px">
+    ${mark(markSize, treatment, color)}
+    <span class="wm">
+      <span class="wm-main" style="${wmStyle}">${WORDMARK}</span>
+      ${sub ? `<span class="wm-sub" style="${subStyle}">${SUBLINE}</span>` : ''}
+    </span>
+  </span>`;
+}
+
+/* A label is emitted once per section, so the flag is a class, not an id. */
+function label(c, i, note = false) {
+  return `<div class="cand-label">
+    <span class="cand-idx">${String(i + 1).padStart(2, '0')}</span>
+    <span class="cand-name">${c.name}</span>
+    <span class="cand-spec">${c.spec}</span>
+    <span class="cand-track">Track ${c.track}</span>
+    <span class="font-flag" data-flag="${c.id}"></span>
+    ${note ? `<span class="cand-note-inline">${c.note}</span>` : ''}
+  </div>`;
+}
+
+/* ==========================================================================
+   Resolve the mark BEFORE rendering — otherwise every lockup paints the
+   stand-in and never picks up the real artwork.
+   ========================================================================== */
+const statusEl = document.getElementById('mark-status');
+try {
+  const r = await fetch(MARK.mask, { method: 'HEAD', cache: 'no-store' });
+  if (!r.ok) throw new Error('missing');
+  MARK.ready = true;
+  statusEl.textContent = 'Real mark loaded';
+  statusEl.className = 'status ok';
+} catch {
+  statusEl.textContent = 'Stand-in mark — save asap-mark-src.png, then run prep-mark.mjs';
+  statusEl.className = 'status warn';
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+const HERO = 88;
+
+document.getElementById('sheet-body').innerHTML = CANDIDATES.map((c, i) => `
+  <div class="sheet-cell">
+    ${label(c, i)}
+    ${lockup(c, 46)}
+  </div>`).join('')
+  // odd count leaves a hole in the 2-up grid; fill it so no raw gutter shows
+  + (CANDIDATES.length % 2 ? '<div class="sheet-cell"></div>' : '');
+
+document.getElementById('shootout-body').innerHTML = CANDIDATES.map((c, i) => `
+  <div>
+    ${label(c, i, true)}
+    <div class="specimen">${lockup(c, HERO)}</div>
+  </div>`).join('');
+
+document.getElementById('header-body').innerHTML = CANDIDATES.map((c, i) => `
+  <div>
+    ${label(c, i)}
+    <div class="mockbar">
+      ${lockup(c, 36)}
+      <span class="links"><span>Capabilities</span><span>Catalog</span><span>Quality</span><span>About</span></span>
+      <span class="cta">Instant RFQ</span>
+    </div>
+  </div>`).join('');
+
+const TREATMENTS = [
+  { tag: 'Blue · on cream',        theme: 'light', treatment: 'blue' },
+  { tag: 'Blue · on forest',       theme: 'dark',  treatment: 'blue' },
+  { tag: 'Forest fill · on cream', theme: 'light', treatment: 'fill', color: 'var(--color-accent)' },
+  { tag: 'Lime fill · on forest',  theme: 'dark',  treatment: 'fill', color: 'var(--color-accent)' },
+];
+
+document.getElementById('color-body').innerHTML = CANDIDATES.map((c, i) => `
+  <div>
+    ${label(c, i)}
+    <div class="grid4">
+      ${TREATMENTS.map(t => `
+        <div class="cell" data-theme="${t.theme}">
+          <span class="cell-tag">${t.tag}</span>
+          ${lockup(c, 42, { treatment: t.treatment, color: t.color })}
+        </div>`).join('')}
+    </div>
+  </div>`).join('');
+
+document.getElementById('stress-body').innerHTML = `
+  <div>
+    <div class="cand-label"><span class="cand-name">Mark alone — favicon reality check</span></div>
+    <div class="specimen">
+      <div class="sizerow">
+        ${[16, 24, 32, 48, 64].map(s => `
+          <span class="sizecell">${mark(s)}<span class="n">${s}px</span></span>`).join('')}
+        ${[16, 24, 32].map(s => `
+          <span class="sizecell"><span class="gray">${mark(s, 'blue')}</span><span class="n">${s}px blue</span></span>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="cand-label"><span class="cand-name">Full lockup at 20px cap height</span></div>
+    <div class="specimen stack" style="flex-direction:column;align-items:flex-start;gap:26px">
+      ${CANDIDATES.map(c => `
+        <span style="display:flex;align-items:center;gap:20px">
+          ${lockup(c, 26)}
+          <span class="cand-spec">${c.name}</span>
+        </span>`).join('')}
+    </div>
+  </div>
+  <div>
+    <div class="cand-label"><span class="cand-name">Grayscale — does it survive without color?</span></div>
+    <div class="specimen gray" style="flex-direction:column;align-items:flex-start;gap:30px">
+      ${FINALISTS.map(id => lockup(CANDIDATES.find(c => c.id === id), 64)).join('')}
+    </div>
+  </div>`;
+
+document.getElementById('variants-body').innerHTML = FINALISTS.map(id => {
+  const c = CANDIDATES.find(x => x.id === id);
+  const i = CANDIDATES.indexOf(c);
+  return `<div>
+    ${label(c, i)}
+    <div class="grid4">
+      <div class="cell"><span class="cell-tag">Horizontal</span>${lockup(c, 60)}</div>
+      <div class="cell"><span class="cell-tag">Stacked</span>${lockup(c, 60, { stacked: true })}</div>
+      <div class="cell"><span class="cell-tag">Mark only</span>${mark(60)}</div>
+      <div class="cell"><span class="cell-tag">With parent line</span>${lockup(c, 60, { sub: true })}</div>
+    </div>
+  </div>`;
+}).join('');
+
+/* ==========================================================================
+   Font integrity — a candidate silently falling back to Arial would make its
+   row a lie, so failures are flagged on the page, not just in the console.
+   ========================================================================== */
+/* document.fonts.check() is NOT usable here — it returns true whenever the
+   text is renderable by ANY font, including the fallback, so a misspelled or
+   missing family passes. Measure instead: if the family changes nothing
+   against two different fallbacks, it never loaded. */
+function fontApplied(family, weight) {
+  const probe = document.createElement('span');
+  probe.textContent = 'ASAP SUPPLY CHAIN 0123';
+  probe.style.cssText =
+    'position:absolute;left:-9999px;visibility:hidden;white-space:nowrap;' +
+    `font-size:80px;font-weight:${weight}`;
+  document.body.appendChild(probe);
+  const differs = ['monospace', 'serif'].some(fb => {
+    probe.style.fontFamily = fb;
+    const base = probe.getBoundingClientRect().width;
+    probe.style.fontFamily = `"${family}", ${fb}`;
+    return Math.abs(probe.getBoundingClientRect().width - base) > 1;
+  });
+  probe.remove();
+  return differs;
+}
+
+await document.fonts.ready;
+const failed = [];
+for (const c of CANDIDATES) {
+  const fam = c.family.replace(/'/g, '');
+  const weight = c.style.fontWeight || 400;
+  if (fontApplied(fam, weight)) continue;
+  failed.push(c.name);
+  document.querySelectorAll(`[data-flag="${c.id}"]`).forEach(el => {
+    el.textContent = '⚠ FONT DID NOT LOAD — row invalid';
+  });
+}
+window.__labFontFailures = failed;
+console.log(failed.length ? `Font failures: ${failed.join(', ')}` : 'All candidate fonts loaded.');
+</script>
+</body>
+</html>

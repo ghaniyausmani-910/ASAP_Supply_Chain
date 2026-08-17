@@ -6,6 +6,7 @@ import PhotoBand from "@/components/sections/PhotoBand";
 import SectionHead from "@/components/sections/SectionHead";
 import HairlineCells from "@/components/sections/HairlineCells";
 import Leadership from "@/components/about/Leadership";
+import ValuePanel from "@/components/about/ValuePanel";
 import { aboutPage as data } from "@/lib/data/pages";
 
 export const metadata = {
@@ -50,12 +51,12 @@ export default function Page() {
 
       {/* Cream, not sand: with the stats band gone this is the last band before
           the cert marquee, which is itself a sand field — two sand bands in a
-          row would read as one (§5.1). */}
+          row would read as one (§5.1).
+          <ValuePanel> owns its own heading because the heading, the list, and
+          the photograph share one grid — the list has to bottom-align with the
+          foot of the photo panel, which a separate <SectionHead> can't do. */}
       <Band tone="cream">
-        <SectionHead title={data.values.title} id="values">
-          <p>{data.values.lede}</p>
-        </SectionHead>
-        <HairlineCells items={data.values.cells} className="mt-9" />
+        <ValuePanel {...data.values} />
       </Band>
 
       <CertBadges />
