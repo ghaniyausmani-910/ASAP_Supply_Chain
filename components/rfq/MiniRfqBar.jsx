@@ -3,6 +3,11 @@
 // Lightweight capture (§3 Flow A — <MiniRfqBar>). Collects the minimum, fires
 // rfq_start, and hands off PRE-FILLED to the canonical form via query params.
 // It never submits a lead itself.
+//
+// noValidate on every layout: this bar validates nothing, it only hands off. A
+// half-typed email must never block the hand-off with a native browser bubble —
+// the canonical <RfqForm> owns email validation and reports it in our own
+// design language.
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -32,7 +37,7 @@ export default function MiniRfqBar({ theme = "light", compactLabel = "Request Qu
   // side, then the CTA on its own row. Used in the hero card.
   if (panel) {
     return (
-      <form onSubmit={submit} className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div>
           <label htmlFor="mini-partno" className="mb-1.5 block text-body-sm font-medium text-muted">
             Part number
@@ -81,6 +86,7 @@ export default function MiniRfqBar({ theme = "light", compactLabel = "Request Qu
     return (
       <form
         onSubmit={submit}
+        noValidate
         data-theme={theme === "dark" ? "dark" : undefined}
         className="grid grid-cols-[auto_1fr] gap-3"
       >
@@ -116,6 +122,7 @@ export default function MiniRfqBar({ theme = "light", compactLabel = "Request Qu
   return (
     <form
       onSubmit={submit}
+      noValidate
       data-theme={theme === "dark" ? "dark" : undefined}
       className="field-group flex-col items-stretch sm:flex-row"
     >
