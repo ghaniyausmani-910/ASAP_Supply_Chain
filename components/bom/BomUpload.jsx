@@ -120,7 +120,7 @@ export default function BomUpload() {
       {attachment && (
         <p className="border border-border bg-surface p-4 text-body-sm text-muted">
           <Icon name="check" size={15} className="mr-1.5 inline text-accent" />
-          {attachment} attached for manual processing — add your contact details below and submit.
+          {attachment} attached for manual processing. Add your contact details below and submit.
         </p>
       )}
 
@@ -129,7 +129,7 @@ export default function BomUpload() {
         <div>
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-subhead font-medium text-ink">Review {rows.length} line{rows.length === 1 ? "" : "s"}</h3>
-            <span className="text-body-sm text-muted">Invalid rows are highlighted — fix or drop them.</span>
+            <span className="text-body-sm text-muted">Invalid rows are highlighted. Fix or drop them.</span>
           </div>
           <div className="overflow-x-auto border border-border">
             <table className="w-full min-w-[600px] border-collapse text-left">

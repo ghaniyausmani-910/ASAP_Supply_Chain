@@ -6,13 +6,13 @@ import SiteFooter from "@/components/chrome/SiteFooter";
 export const metadata = {
   metadataBase: new URL("https://www.asap-supplychain.com"),
   title: {
-    default: "Aircraft Parts Supplier — Fast Quotes Online | ASAP Supply Chain",
+    default: "Aircraft Parts Supplier: Fast Quotes Online | ASAP Supply Chain",
     template: "%s | ASAP Supply Chain",
   },
   description:
     "ASAP Supply Chain is an AS9120B-certified distributor of new, obsolete, and hard-to-find aviation, aerospace, and defense parts. Submit an RFQ and get an interactive online quote in 15 minutes.",
   openGraph: {
-    title: "ASAP Supply Chain — Aircraft Parts Supplier",
+    title: "ASAP Supply Chain: Aircraft Parts Supplier",
     description: "2+ billion aviation, aerospace, and defense parts. Quotes back within 15 minutes.",
     type: "website",
   },

@@ -159,7 +159,7 @@ export default function PartSearch({ variant = "bar", shortcutHint = false }) {
               className="flex w-full items-center gap-2 px-4 py-3 text-left text-body-sm text-ink hover:bg-surface"
             >
               <Icon name="arrow" size={15} className="text-accent" />
-              {matches.length ? "See all results" : `No catalog match — request a quote for “${q}”`}
+              {matches.length ? "See all results" : `No catalog match. Request a quote for “${q}”`}
             </button>
           </li>
         </ul>

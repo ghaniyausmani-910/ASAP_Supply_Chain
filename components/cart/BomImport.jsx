@@ -19,7 +19,7 @@ import { track } from "@/lib/analytics";
 const MAX_BYTES = 2 * 1024 * 1024; // a parts list this size is a wrong file
 
 export default function BomImport() {
-  const { addItem } = useCart();
+  const { items, addItem, removeItems, updateItem } = useCart();
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState(null); // { kind, ...detail }
@@ -31,7 +31,7 @@ export default function BomImport() {
       return;
     }
     if (file.size > MAX_BYTES) {
-      setStatus({ kind: "error", fileName: file.name, reason: "That file is over 2 MB — too large for a parts list." });
+      setStatus({ kind: "error", fileName: file.name, reason: "That file is over 2 MB, too large for a parts list." });
       return;
     }
     let rows;
@@ -45,6 +45,11 @@ export default function BomImport() {
       return;
     }
     const valid = rows.filter((r) => r.partNumber.trim());
+    // What the cart held before this file landed, so "remove file" can undo the
+    // import exactly: lines the file created get dropped, lines it merged into
+    // (addItem folds duplicates by adding quantities) get their old qty back.
+    // Hand-typed lines and an earlier file's lines are never touched.
+    const prior = new Map(items.map((i) => [i.partNumber.toLowerCase(), i]));
     valid.forEach((r) => {
       addItem({
         partNumber: r.partNumber,
@@ -53,10 +58,33 @@ export default function BomImport() {
         manufacturer: r.manufacturer || manufacturersForPart(r.partNumber)[0] || "",
         description: r.description,
         qty: r.quantity,
+        source: file.name,
       });
     });
+    const touched = [...new Set(valid.map((r) => r.partNumber.trim().toLowerCase()))];
     track("bom_import", { method: "cart", lines: valid.length });
-    setStatus({ kind: "imported", fileName: file.name, added: valid.length, skipped: rows.length - valid.length });
+    setStatus({
+      kind: "imported",
+      fileName: file.name,
+      added: valid.length,
+      skipped: rows.length - valid.length,
+      revert: {
+        created: touched.filter((k) => !prior.has(k)),
+        merged: touched.filter((k) => prior.has(k)).map((k) => ({ partNumber: prior.get(k).partNumber, qty: prior.get(k).qty })),
+      },
+    });
+  };
+
+  // Undo the last import in one click — a wrong file otherwise costs the buyer
+  // one removal per line. Tolerant of edits made since: removeItems/updateItem
+  // simply skip lines that are already gone.
+  const removeImport = () => {
+    if (!status?.revert) return;
+    const { created, merged } = status.revert;
+    removeItems(created);
+    merged.forEach(({ partNumber, qty }) => updateItem(partNumber, { qty }));
+    track("bom_import_removed", { method: "cart", lines: created.length });
+    setStatus({ kind: "reverted", fileName: status.fileName });
   };
 
   const onDrop = (e) => {
@@ -77,10 +105,23 @@ export default function BomImport() {
           <Icon name="upload" size={20} className="mt-0.5 shrink-0 text-accent" />
           <div className="min-w-0">
             <p className="text-body-sm font-medium text-ink">Have a BOM? Import it as cart lines.</p>
-            <p className="mt-0.5 text-body-sm text-muted">Drop a CSV or TXT here — every row becomes a line below.</p>
+            <p className="mt-0.5 text-body-sm text-muted">Drop a CSV or TXT here. Every row becomes a line below.</p>
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {status?.kind === "imported" && (
+            <span className="inline-flex h-[36px] items-center gap-2 border border-border-control bg-surface pl-3 pr-1 text-body-sm text-ink">
+              <span className="max-w-[200px] truncate font-mono">{status.fileName}</span>
+              <button
+                type="button"
+                onClick={removeImport}
+                aria-label={`Remove ${status.fileName} and its ${status.added} line${status.added === 1 ? "" : "s"}`}
+                className="inline-flex h-[28px] w-[28px] items-center justify-center text-muted hover:text-accent"
+              >
+                <Icon name="close" size={14} />
+              </button>
+            </span>
+          )}
           <input
             ref={inputRef}
             type="file"
@@ -97,10 +138,28 @@ export default function BomImport() {
       {status?.kind === "imported" && (
         <p className="mt-2 flex items-start gap-2 text-body-sm text-muted">
           <Icon name="check" size={15} className="mt-0.5 shrink-0 text-accent" />
+          {/* Written to clear this column on one line — a receipt that wraps
+              reads as a problem. That's the budget for every clause here: the
+              skipped count carries no "(no part number)" gloss (the only reason
+              a row is ever dropped) and the undo says "remove all" rather than
+              repeating the count already in the first clause. */}
           <span>
             Added {status.added} line{status.added === 1 ? "" : "s"} from <span className="font-mono">{status.fileName}</span>
-            {status.skipped > 0 && ` · ${status.skipped} row${status.skipped === 1 ? "" : "s"} skipped (no part number)`}
-            . Check the manufacturer on each line before you submit.
+            {status.skipped > 0 && ` · ${status.skipped} skipped`}
+            . Check each manufacturer, or{" "}
+            <button type="button" onClick={removeImport} className="text-accent underline underline-offset-2 hover:no-underline">
+              remove all
+            </button>
+            .
+          </span>
+        </p>
+      )}
+
+      {status?.kind === "reverted" && (
+        <p className="mt-2 flex items-start gap-2 text-body-sm text-muted">
+          <Icon name="check" size={15} className="mt-0.5 shrink-0 text-accent" />
+          <span>
+            Removed the lines from <span className="font-mono">{status.fileName}</span>. Anything you added by hand is still here.
           </span>
         </p>
       )}
@@ -110,7 +169,7 @@ export default function BomImport() {
           <Icon name="close" size={15} className="mt-0.5 shrink-0 text-accent" />
           <span>
             <span className="font-mono">{status.fileName}</span> can&apos;t be read in the browser. Send Excel and PDF lists
-            through <Link href="/instant-rfq#bom" className="text-accent underline">the BOM upload page</Link> — we&apos;ll
+            through <Link href="/instant-rfq#bom" className="text-accent underline">the BOM upload page</Link> and we&apos;ll
             transcribe and quote them by hand.
           </span>
         </p>

@@ -58,16 +58,16 @@ export default function RfqPage({ mode = "instant" }) {
             </h1>
             <p className="mt-3 max-w-measure text-body text-muted">
               {isSearch
-                ? "We couldn't find an exact catalog match — but that's what we do. Confirm the details below and a specialist will track it down and quote within 15 minutes."
+                ? "We couldn't find an exact catalog match, but that's what we do. Confirm the details below and a specialist will track it down and quote within 15 minutes."
                 : isAog
-                  ? "Your request is already flagged AOG and set to need-by Immediately. Give us the part details and a specialist picks it up ahead of the queue — call for the fastest route."
+                  ? "Your request is already flagged AOG and set to need-by Immediately. Give us the part details and a specialist picks it up ahead of the queue. Call for the fastest route."
                   : "Enter your part details or upload a BOM. One dedicated account manager quotes every line within 15 minutes."}
             </p>
             {isAog && (
               <p className="mt-4 border-l-2 border-emergency pl-4 text-body-sm text-ink">
                 Grounded right now? Call{" "}
-                <a href={site.phoneHref} className="font-medium text-emergency hover:underline">{site.phone}</a>{" "}
-                — the AOG desk is staffed 24/7 x 365.
+                <a href={site.phoneHref} className="font-medium text-emergency hover:underline">{site.phone}</a>. The
+                AOG desk is staffed 24/7 x 365.
               </p>
             )}
           </header>

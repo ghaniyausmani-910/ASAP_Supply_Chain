@@ -29,8 +29,8 @@ export default function RfqSuccessPanel({ reference, method = "rfq", onReset }) 
       </dl>
 
       <p className="mt-5 max-w-measure text-body-sm text-muted">
-        A dedicated account manager is preparing your quote now. Keep this reference for your records —
-        we&apos;ve emailed a copy too. We never share your information.
+        A dedicated account manager is preparing your quote now. Keep this reference for your records.
+        We&apos;ve emailed a copy too. We never share your information.
       </p>
 
       {onReset ? (

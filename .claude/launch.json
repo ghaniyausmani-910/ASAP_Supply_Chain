@@ -8,9 +8,17 @@
     },
     {
       "name": "asap-dev-3117",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "NEXT_DIST_DIR=.next-3117 npm run dev"],
+      "port": 3117,
+      "autoPort": true
+    },
+    {
+      "name": "asap-dev-auto",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "-p", "3117"],
-      "port": 3117
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "autoPort": true
     }
   ]
 }

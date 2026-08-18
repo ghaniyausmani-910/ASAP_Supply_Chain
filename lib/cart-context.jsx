@@ -53,6 +53,12 @@ export function CartProvider({ children }) {
           manufacturer: part.manufacturer || "",
           description: part.description || "",
           qty: Number(part.qty) || 1,
+          // File a BOM row came from, so the cart can offer "remove that whole
+          // file" for as long as the lines live — persisted with the rest of the
+          // cart, unlike the import panel's in-session undo. A line the buyer
+          // typed (or that already existed when the file landed, per the merge
+          // above) carries no source and survives that removal.
+          source: part.source || "",
         },
       ];
     });
@@ -62,6 +68,22 @@ export function CartProvider({ children }) {
 
   const removeItem = useCallback((partNumber) => {
     setItems((prev) => prev.filter((i) => i.partNumber !== partNumber));
+  }, []);
+
+  // Drop a whole set of lines at once — how a BOM import is undone, so a wrong
+  // file doesn't cost the buyer 60 clicks. Matched case-insensitively, the same
+  // way addItem folds duplicates.
+  const removeItems = useCallback((partNumbers) => {
+    const keys = new Set(partNumbers.map((p) => String(p).toLowerCase()));
+    if (!keys.size) return;
+    setItems((prev) => prev.filter((i) => !keys.has(i.partNumber.toLowerCase())));
+  }, []);
+
+  // Drop every line one BOM file put in the cart. Survives a reload (the source
+  // rides along in localStorage), which the import panel's undo does not.
+  const removeSource = useCallback((source) => {
+    if (!source) return;
+    setItems((prev) => prev.filter((i) => i.source !== source));
   }, []);
 
   const updateItem = useCallback((partNumber, patch) => {
@@ -79,6 +101,8 @@ export function CartProvider({ children }) {
     count: items.length,
     addItem,
     removeItem,
+    removeItems,
+    removeSource,
     updateItem,
     clear,
   };

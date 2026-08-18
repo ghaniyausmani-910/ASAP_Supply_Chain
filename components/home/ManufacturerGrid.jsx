@@ -84,13 +84,13 @@ export default function ManufacturerGrid() {
             </h2>
             <p className="mt-4 max-w-measure text-body text-muted">
               New, obsolete, and aftermarket parts from the manufacturers
-              procurement teams ask for most — airframers, avionics OEMs, connector,
+              procurement teams ask for most: airframers, avionics OEMs, connector,
               semiconductor, and hardware specialists, sourced across a vetted global
               network so a discontinued line isn&rsquo;t a dead end.
             </p>
             <p className="mt-4 max-w-measure text-body text-muted">
               Every part is U.S.-fulfilled, export-compliant, and quoted in 15 minutes
-              with full traceability — including numbers marked unavailable elsewhere.
+              with full traceability, including numbers marked unavailable elsewhere.
             </p>
           </div>
           <Link href="/aviation/manufacturer" className="btn btn-ghost mt-8 self-start">

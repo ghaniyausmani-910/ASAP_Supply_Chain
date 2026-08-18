@@ -3,7 +3,7 @@ import GroupedCodeTable from "@/components/nsn/GroupedCodeTable";
 
 export const metadata = {
   title: "Federal Supply Groups (FSG) and Classes (FSC) Lookup",
-  description: "Browse the NSN taxonomy by Federal Supply Group and Class — code, description, and part count — then drill into a class listing.",
+  description: "Browse the NSN taxonomy by Federal Supply Group and Class, with code, description, and part count, then drill into a class listing.",
 };
 
 export default function Page() {

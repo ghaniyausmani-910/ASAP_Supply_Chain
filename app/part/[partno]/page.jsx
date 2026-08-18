@@ -5,7 +5,7 @@ export async function generateMetadata({ params }) {
   const { partno } = await params;
   const part = getPart(decodeURIComponent(partno));
   return {
-    title: `${part.partNumber} — ${part.manufacturer}`,
+    title: `${part.partNumber} by ${part.manufacturer}`,
     description: `Request a quote for ${part.partNumber} (${part.manufacturer}). ${part.description}. In stock, quoted within 15 minutes.`,
   };
 }

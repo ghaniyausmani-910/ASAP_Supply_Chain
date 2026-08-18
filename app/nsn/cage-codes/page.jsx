@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <InnerPage breadcrumb={[{ label: "NSN", href: "/nsn/fscs" }, { label: "CAGE Codes" }]}>
       <PageIntro eyebrow="Reference" title="Explore inventory of CAGE codes">
-        <p>Owned and operated by ASAP Semiconductor, ASAP Supply Chain is an industry-leading distributor of new and aftermarket components. Cross-reference CAGE codes to NSN manufacturers below — a lookup, not endless pagination.</p>
+        <p>Owned and operated by ASAP Semiconductor, ASAP Supply Chain is an industry-leading distributor of new and aftermarket components. Cross-reference CAGE codes to NSN manufacturers below. A lookup, not endless pagination.</p>
       </PageIntro>
       <CageTable />
     </InnerPage>

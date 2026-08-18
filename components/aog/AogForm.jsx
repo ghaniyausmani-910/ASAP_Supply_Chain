@@ -115,7 +115,7 @@ export default function AogForm({ headingId }) {
       track("generate_lead", { method: "aog", reference: data.reference });
       setDone({ reference: data.reference, firstName: form.firstName.trim() });
     } catch {
-      setErrors({ submit: "We couldn't send that. Please call the AOG desk — the line is staffed right now." });
+      setErrors({ submit: "We couldn't send that. Please call the AOG desk. The line is staffed right now." });
     } finally {
       setSubmitting(false);
     }
@@ -139,7 +139,7 @@ export default function AogForm({ headingId }) {
           <h3 className="text-h3 font-medium text-ink">AOG request received</h3>
         </div>
         <p className="mt-5 text-pretty text-body text-muted">
-          Thank you{done.firstName ? `, ${done.firstName}` : ""} — your request is flagged AOG and is
+          Thank you{done.firstName ? `, ${done.firstName}` : ""}. Your request is flagged AOG and is
           already with a specialist. Expect a first response within 15 minutes.
         </p>
         <dl className="mt-6 flex flex-wrap gap-x-12 gap-y-4 border-t border-border pt-5">
@@ -223,14 +223,14 @@ export default function AogForm({ headingId }) {
       <Field
         label="Details"
         htmlFor="aog-comments"
-        hint="Part number, NSN, tail number, or what failed — whatever you have."
+        hint="Part number, NSN, tail number, or what failed. Whatever you have."
       >
         <Textarea
           id="aog-comments"
           rows={2}
           value={form.comments}
           onChange={set("comments")}
-          placeholder="e.g. MS27473T10B35S, qty 2 — A320 tail N123AB, on stand at KLAX"
+          placeholder="e.g. MS27473T10B35S, qty 2, A320 tail N123AB, on stand at KLAX"
         />
       </Field>
 

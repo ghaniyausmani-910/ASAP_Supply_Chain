@@ -13,7 +13,7 @@ const PER_PAGE = 12;
 
 function rowToPart(row, rowType) {
   if (rowType === "model") {
-    return { partNumber: row.model, manufacturer: row.category, description: `${row.type} — ${row.model}` };
+    return { partNumber: row.model, manufacturer: row.category, description: `${row.type}, ${row.model}` };
   }
   return { partNumber: row.partNumber, manufacturer: row.manufacturer || "", description: row.description || "" };
 }
@@ -85,7 +85,7 @@ export default function CatalogTable({ columns, rows, rowType, totalPages }) {
                         </span>
                       ) : (
                         <span className={`${c.mono ? "font-mono" : ""} text-body-sm ${c.primary ? "font-medium text-ink" : "text-muted"}`}>
-                          {row[c.key] || "—"}
+                          {row[c.key] || "N/A"}
                         </span>
                       )}
                     </td>

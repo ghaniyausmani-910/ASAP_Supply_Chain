@@ -264,7 +264,7 @@ export default function Leadership({ title, lede, people }) {
                       {p.owns.map((item) => (
                         <li
                           key={item}
-                          className="text-body-sm text-ink before:mr-2 before:text-muted before:content-['—']"
+                          className="text-body-sm text-ink before:mr-2 before:inline-block before:h-1.5 before:w-1.5 before:align-middle before:bg-muted before:content-['']"
                         >
                           {item}
                         </li>

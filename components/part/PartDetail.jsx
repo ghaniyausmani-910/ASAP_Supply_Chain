@@ -64,7 +64,7 @@ export default function PartDetail({ part }) {
               <div>
                 <p className="eyebrow">Availability</p>
                 <p className="mt-1 flex items-center gap-1.5 text-subhead font-medium text-ink">
-                  <span aria-hidden className="h-2 w-2 bg-accent" /> In stock — ready to quote
+                  <span aria-hidden className="h-2 w-2 bg-accent" /> In stock, ready to quote
                 </p>
               </div>
             </div>

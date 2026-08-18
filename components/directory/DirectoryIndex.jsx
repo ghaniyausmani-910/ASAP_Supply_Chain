@@ -54,7 +54,7 @@ export default function DirectoryIndex({ mode = "alpha", groups, searchPlacehold
           {totalMatches} match{totalMatches === 1 ? "" : "es"}
           {totalMatches === 0 && (
             <>
-              {" "}— <Link href={`/rfq/search?partno=${encodeURIComponent(query)}`} className="text-accent underline">request a quote for “{query}” →</Link>
+              {". "}<Link href={`/rfq/search?partno=${encodeURIComponent(query)}`} className="text-accent underline">Request a quote for “{query}” →</Link>
             </>
           )}
         </p>

@@ -26,7 +26,7 @@ export default function SearchResults() {
         <div data-theme="dark" className="bg-bg p-8">
           <h2 className="text-h3 font-medium text-ink">Enter a part number to begin.</h2>
           <p className="mt-3 max-w-measure text-body text-muted">
-            Search by part number, NSN, CAGE code, or manufacturer using the bar above — or browse the
+            Search by part number, NSN, CAGE code, or manufacturer using the bar above, or browse the
             catalog by category, directory, or standard.
           </p>
           <Link href="/catalog" className="btn btn-primary mt-6">
@@ -78,7 +78,7 @@ export default function SearchResults() {
         </div>
       ) : (
         <div data-theme="dark" className="bg-bg p-8">
-          <h2 className="text-h3 font-medium text-ink">No catalog match — but never a dead end.</h2>
+          <h2 className="text-h3 font-medium text-ink">No catalog match, but never a dead end.</h2>
           <p className="mt-3 max-w-measure text-body text-muted">We couldn&apos;t find “{q}” in the catalog, but we can still source it. Request a quote and a specialist will track it down within 15 minutes.</p>
           <Link href={`/rfq/search?partno=${encodeURIComponent(q)}`} className="btn btn-primary mt-6">Request a quote for “{q}” <Icon name="arrow" size={16} /></Link>
         </div>

@@ -10,7 +10,7 @@ import { aogPage as data } from "@/lib/data/pages";
 import { site } from "@/lib/data/site";
 
 export const metadata = {
-  title: "AOG Services — Aircraft on Ground Parts Support",
+  title: "AOG Services: Aircraft on Ground Parts Support",
   description:
     "Aircraft on ground? The ASAP AOG desk is staffed 24/7 × 365 with a first response inside 15 minutes. Send your request or call +1-714-705-4780.",
 };

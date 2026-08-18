@@ -12,7 +12,7 @@ import { aboutPage as data } from "@/lib/data/pages";
 export const metadata = {
   title: "About ASAP Supply Chain",
   description:
-    "An accessible one-stop purchasing platform for civil and defense aviation — AS9120B certified, 99.6 PPIRS, and a firm commitment to verified, traceable sourcing.",
+    "An accessible one-stop purchasing platform for civil and defense aviation: AS9120B certified, 99.6 PPIRS, and a firm commitment to verified, traceable sourcing.",
 };
 
 // Band rhythm (DESIGN.md §5.1): cream → photograph → cream → forest → cream →

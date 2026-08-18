@@ -33,7 +33,7 @@ export default function Hero() {
               <div className="mt-8 bg-surface p-5 shadow-sm">
                 <p className="mb-4 flex items-center gap-2 text-subhead font-medium text-ink">
                   <Icon name="bars" size={18} className="shrink-0 text-accent" />
-                  Submit an RFQ — get an interactive online quote
+                  Submit an RFQ and get an interactive online quote
                 </p>
                 <MiniRfqBar theme="dark" layout="panel" compactLabel="Request Quote" />
                 <p className="mt-3 flex items-center gap-2 whitespace-nowrap text-body-sm text-muted">

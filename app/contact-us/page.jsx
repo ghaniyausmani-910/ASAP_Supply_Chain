@@ -10,7 +10,7 @@ import { contactPage as data } from "@/lib/data/pages";
 export const metadata = {
   title: "Contact Us",
   description:
-    "Reach the ASAP Supply Chain team in Anaheim, CA. Response within 15 minutes during business hours — or submit an RFQ for the fastest quote.",
+    "Reach the ASAP Supply Chain team in Anaheim, CA. Response within 15 minutes during business hours, or submit an RFQ for the fastest quote.",
 };
 
 // Contact leads with the direct channels, not the form. A buyer with a
@@ -50,7 +50,7 @@ export default function Page() {
             </Reveal>
             <Reveal variant="up" delay={80}>
               <p className="mt-5 max-w-measure text-pretty text-body-lg text-muted">
-                For anything that isn&rsquo;t a specific part number — accounts, documentation,
+                For anything that isn&rsquo;t a specific part number: accounts, documentation,
                 supplier enquiries, or compliance paperwork.
               </p>
             </Reveal>

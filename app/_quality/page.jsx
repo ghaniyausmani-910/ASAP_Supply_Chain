@@ -1,3 +1,9 @@
+// PARKED 2026-08-18: the Quality page is pulled from the site for now. The
+// underscore makes this a Next.js private folder, so it is not routed — the
+// page is kept intact rather than deleted. To bring it back: rename the folder
+// to `app/quality`, then restore the /quality links in lib/data/nav.js,
+// lib/data/site.js (footer), lib/data/parts.js (pagesIndex),
+// app/sitemap/page.jsx, and the two blog cross-links in lib/data/blog.js.
 import Breadcrumbs from "@/components/chrome/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
@@ -10,7 +16,7 @@ import { qualityPage as data } from "@/lib/data/pages";
 export const metadata = {
   title: "Our Quality Assurance Policies",
   description:
-    "AS9120B, ISO 9001:2015, FAA AC 00-56B — a 32-point inspection, counterfeit-prevention compliance, and full supply-chain traceability.",
+    "AS9120B, ISO 9001:2015, and FAA AC 00-56B, with a 32-point inspection, counterfeit-prevention compliance, and full supply-chain traceability.",
 };
 
 export default function Page() {

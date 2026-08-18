@@ -3,7 +3,7 @@ import RfqPage from "@/components/rfq/RfqPage";
 
 export const metadata = {
   title: "Request a Quote",
-  description: "We'll source it. Confirm your part details and a specialist quotes within 15 minutes — a search never ends on a dead end.",
+  description: "We'll source it. Confirm your part details and a specialist quotes within 15 minutes. A search never ends on a dead end.",
 };
 
 export default function Page() {

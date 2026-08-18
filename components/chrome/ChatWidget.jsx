@@ -29,7 +29,7 @@ export default function ChatWidget() {
               </form>
             ) : (
               <div className="grid gap-2 text-body-sm">
-                <p className="text-ink">Thanks {name} — I&apos;m pulling in an account manager now. For the fastest response, submit an RFQ and we&apos;ll quote within 15 minutes.</p>
+                <p className="text-ink">Thanks {name}. I&apos;m pulling in an account manager now. For the fastest response, submit an RFQ and we&apos;ll quote within 15 minutes.</p>
                 <p className="text-muted">Typically replies in a few minutes.</p>
               </div>
             )}

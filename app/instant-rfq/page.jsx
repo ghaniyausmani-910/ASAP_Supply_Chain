@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import RfqPage from "@/components/rfq/RfqPage";
 
 export const metadata = {
-  title: "Instant RFQ — Submit a Quote Request",
+  title: "Instant RFQ: Submit a Quote Request",
   description: "Submit a single-part RFQ or upload a BOM. Quotes back within 15 minutes from a dedicated account manager.",
 };
 

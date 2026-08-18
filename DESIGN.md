@@ -281,6 +281,58 @@ outward 1px shadow, so rules stay continuous and empty tracks stay invisible.
 > font-size and silently drops it. Use the named palette utility (`text-cream-100`) or
 > `text-[color:var(--x)]`.
 
+### 5.6 The article page — the one banded-page exception
+
+`/blog/[slug]` is the only page that does **not** alternate band tones, and the exception is
+deliberate. Composition adapted from
+[holocene.eu/news-and-events](https://www.holocene.eu/news-and-events) (asymmetric title/lede hero →
+container-width banner → narrow sticky rail beside a wide body); the reading measure is explicitly
+*not* theirs — their body column runs ~95ch of mid-grey at 1.3 leading.
+
+This also answers the open question left at `SITE-AUDIT.md` §796 (*does the blog post page get a
+sidebar? any RFQ/related-parts CTA?*): a rail, yes, but a contents-and-conversion rail rather than
+the old search-and-categories one; and the RFQ ask lives in that rail, not in a mid-article band.
+
+- **Hero, banner and prose are one unbroken cream field.** An article is one document, not a sequence
+  of sections; striping it into three tones fights the read. The single tone change is a **sand
+  end-cap** that closes the surface before the forest footer — so the "never end on forest" rule
+  above still holds.
+- **The body column is wider than the reading measure on purpose.** Prose blocks cap at `--measure`
+  (68ch ≈ 792px at `--fs-body-lg`); structural blocks — pull-quote, spec table, inline image, note —
+  run the full ~915px column and so **break out to the right of the text**. That uses the slack a
+  capped measure leaves inside `--container-max` instead of leaving dead margin, and it makes
+  "read this" and "scan this" look different before either is read.
+- **`--lh-prose` (1.6), not `--lh-body` (1.5).** 1.5 is a UI leading. Over a thousand words at 20px it
+  sets the lines too close to track down a 68ch measure. Applied per element, because Tailwind's
+  `text-body-lg` carries its own line-height and a utility beats an inherited value.
+- **The lede caps at `57ch`, not 68ch.** `ch` scales with font-size, so 57ch at 24px and 68ch at 20px
+  resolve to the same physical width — the standfirst's right edge lands on the paragraphs' edge and
+  stays there if the typeface changes.
+- **The page's one accent CTA is in the rail.** §5.5 gives the hero the accent CTA; on an article the
+  hero's job is to be read, so the ask moves to the rail (and, below `lg`, into the end-cap).
+- **Prose gets no reveals.** A uniform fade on every paragraph is exactly the tell §6 warns about.
+  Motion on this page is the hero's existing entrance plus the ToC's current-section transition.
+
+| Component | What it is | Notes |
+|---|---|---|
+| `<ArticleBody>` | Renders the typed block array | Server component. Owns the measure/breakout contract above. Four inline marks — `[label](/href)`, `**strong**`, `*em*`, `` `code` `` — parsed to React nodes, never `dangerouslySetInnerHTML` |
+| `<ArticleToc>` | In-article contents | Client. Two renderings at mutually exclusive breakpoints: a native `<details>` disclosure below `lg`, a sticky rail above it. Deliberately **unnumbered** — a `01 / 02 / 03` index is the §7 numbered-marker trope |
+| `<ArticleRail>` | ToC + the RFQ ask | Renders nothing for the ToC under two headings; the rule and offset below it are conditional to match |
+
+**Post bodies are typed blocks**, not `string[]` — schema documented at the head of
+`lib/data/blog.js`: `lede · p · h2 · h3 · list · quote · specs · note · image`. Heading `id`s are
+derived from heading text (`slugifyHeading`), so a ToC entry can't drift from its section. **Read time
+is computed from word count, never authored** — the old hardcoded values claimed "4 min read" over a
+60-word post, and on a brand whose argument is that its claims can be checked, that is the wrong kind
+of rounding error.
+
+**Scroll-spy implementation note.** The current-section mark measures heading offsets in document
+space **once** and does arithmetic against `window.scrollY` on scroll. Both obvious alternatives were
+tried and fail the same way: an `IntersectionObserver` defers its callbacks in a hidden document, and
+a `requestAnimationFrame` throttle stops running there outright — so a reader returning to the tab
+found the mark pointing at the section they left. Offsets are re-measured on `resize`, on
+`visibilitychange`, and via a `ResizeObserver` on `<body>` (a late-loading image changes them).
+
 ---
 
 ## 6. Motion

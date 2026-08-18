@@ -69,7 +69,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const m = getManufacturer(slug);
   return {
-    title: `${m.name} Parts — ${m.availability}`,
+    title: `${m.name} Parts: ${m.availability}`,
     description: `Browse ${m.name} aircraft and aerospace parts in stock at ASAP Supply Chain. ${m.availability}, U.S.-fulfilled and export-compliant, quoted within 15 minutes.`,
   };
 }
@@ -113,8 +113,8 @@ export default async function Page({ params }) {
               the default measure, where the column is full width. */}
           <p className="max-w-measure border-t border-border pt-5 text-body text-muted md:max-w-[660px] md:flex-1 md:border-t-0 md:pt-0">
             New, obsolete, and aftermarket {m.name} components, sourced across a vetted
-            global network. Every row offers both conversion paths — request a quote or
-            add it to your RFQ cart — and every order is U.S.-fulfilled, export-compliant,
+            global network. Every row offers both conversion paths, request a quote or
+            add it to your RFQ cart, and every order is U.S.-fulfilled, export-compliant,
             and traceable to source.
           </p>
         </div>

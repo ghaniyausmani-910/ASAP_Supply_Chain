@@ -46,7 +46,7 @@ export default function SiteFooter() {
             Need a part number quoted?
           </h2>
           <p className="mt-4 max-w-measure text-body text-muted">
-            {site.sla}, from one dedicated account manager — not a queue.
+            {site.sla}, from one dedicated account manager, not a queue.
           </p>
         </div>
 

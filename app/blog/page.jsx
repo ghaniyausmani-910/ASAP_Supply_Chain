@@ -7,7 +7,7 @@ import BlogGrid from "@/components/blog/BlogGrid";
 import { blogPosts } from "@/lib/data/blog";
 
 export const metadata = {
-  title: "Blog — Aviation Procurement & Compliance",
+  title: "Blog: Aviation Procurement & Compliance",
   description:
     "Guides on RFQs, NSN/NIIN/CAGE codes, AOG events, obsolescence, and aerospace compliance from the ASAP Supply Chain team.",
 };
@@ -28,7 +28,7 @@ export default function Page() {
         lede={
           <p>
             Practical guidance for procurement and MRO teams sourcing aviation, aerospace, and
-            defense parts — written by the people who quote them.
+            defense parts, written by the people who quote them.
           </p>
         }
       />

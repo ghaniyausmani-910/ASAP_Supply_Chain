@@ -8,7 +8,7 @@ export default function NotFound() {
         <p className="eyebrow text-accent">404</p>
         <h1 className="mt-3 max-w-2xl text-display font-medium text-ink">This page took off without us.</h1>
         <p className="mt-4 max-w-measure text-body-lg text-muted">
-          The page you&apos;re after isn&apos;t here — but a search never ends on a dead end. Find your part, or request a quote and we&apos;ll source it.
+          The page you&apos;re after isn&apos;t here, but a search never ends on a dead end. Find your part, or request a quote and we&apos;ll source it.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/" className="btn btn-primary">Back to home <Icon name="arrow" size={16} /></Link>

@@ -16,7 +16,12 @@ import BomImport from "@/components/cart/BomImport";
 import { manufacturerRoster, manufacturersForPart, searchParts } from "@/lib/data/parts";
 import { track } from "@/lib/analytics";
 
-const SELECT_CLASS = "field !min-h-[40px] flex w-full items-center justify-between gap-2 text-left text-body-sm";
+// The draft row's three controls have to read as one line, so they share an
+// explicit 44px box (the touch-target floor, and QtyStepper's `md` size) rather
+// than a min-height: left to .field's own padding and line-height they land on
+// three different figures — 46.8px for the text input, 48.5px for the select.
+const DRAFT_FIELD = "field !min-h-0 !h-[44px] !py-0";
+const SELECT_CLASS = `${DRAFT_FIELD} flex w-full items-center justify-between gap-2 text-left text-body-sm`;
 
 // Manufacturer chooser for one line — options are whoever can supply the part.
 // An empty line offers the full roster so the control is there from the start;
@@ -80,9 +85,9 @@ function DraftRow() {
     if (!e.currentTarget.contains(e.relatedTarget)) commit();
   };
   return (
-    <tr onBlur={commitOnLeave} className="border-t border-border-strong bg-surface/50">
+    <tr onBlur={commitOnLeave} className="border-b border-border-strong bg-surface/50">
       <td className="px-4 py-2">
-        <input value={pn} onChange={(e) => setPn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), commit())} placeholder="Add line by part number…" className="field !min-h-[40px] font-mono" aria-label="Add part number" />
+        <input value={pn} onChange={(e) => setPn(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), commit())} placeholder="Add line by part number…" className={`${DRAFT_FIELD} font-mono`} aria-label="Add part number" />
       </td>
       <td className="px-4 py-2 align-top">
         <ManufacturerSelect
@@ -94,10 +99,59 @@ function DraftRow() {
         />
       </td>
       <td className="px-4 py-2">
-        <QtyStepper value={qty} onChange={setQty} allowEmpty placeholder="Qty" size="sm" />
+        <QtyStepper value={qty} onChange={setQty} allowEmpty placeholder="Qty" size="md" />
       </td>
       <td className="px-4 py-2" />
     </tr>
+  );
+}
+
+// Bulk removals for the line table: one control per imported file, plus a clear
+// -all. A 60-line BOM is otherwise 60 clicks to undo. Unlike the import panel's
+// undo these read off the lines themselves, so they're still here after a
+// reload, and they only appear once there's something to clear.
+function BulkActions() {
+  const { items, removeSource, clear } = useCart();
+  const [confirming, setConfirming] = useState(false);
+
+  const sources = useMemo(() => {
+    const counts = new Map();
+    items.forEach((i) => { if (i.source) counts.set(i.source, (counts.get(i.source) || 0) + 1); });
+    return [...counts].map(([name, count]) => ({ name, count }));
+  }, [items]);
+
+  if (!items.length) return null;
+  const chip = "inline-flex items-center gap-1.5 border border-border px-2.5 py-1.5 text-body-sm text-muted transition-colors hover:border-accent hover:text-accent";
+
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-body-sm text-muted">{items.length} line{items.length === 1 ? "" : "s"} in this RFQ</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {sources.map((s) => (
+          <button
+            key={s.name}
+            type="button"
+            onClick={() => removeSource(s.name)}
+            aria-label={`Remove all ${s.count} line${s.count === 1 ? "" : "s"} from ${s.name}`}
+            className={chip}
+          >
+            <Icon name="close" size={13} />
+            Remove <span className="font-mono">{s.name}</span> ({s.count})
+          </button>
+        ))}
+        {confirming ? (
+          <span className="inline-flex items-center gap-2 text-body-sm text-muted">
+            Clear all {items.length}?
+            <button type="button" onClick={() => { clear(); setConfirming(false); }} className={chip}>Yes, clear</button>
+            <button type="button" onClick={() => setConfirming(false)} className="underline underline-offset-2 hover:no-underline">Keep</button>
+          </span>
+        ) : (
+          <button type="button" onClick={() => setConfirming(true)} className={chip}>
+            <Icon name="close" size={13} /> Clear all
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -153,7 +207,7 @@ export default function RfqCart() {
         <p className="eyebrow">Quote builder</p>
         <h1 className="mt-2 text-h1 font-medium text-ink">Your RFQ cart</h1>
         <p className="mt-3 max-w-measure text-body text-muted">
-          Build a multi-part quote — no prices, no checkout. Add lines below or import a BOM, then submit them all as one request. We&apos;ll quote every line within 15 minutes.
+          Build a multi-part quote with no prices and no checkout. Add lines below or import a BOM, then submit them all as one request. We&apos;ll quote every line within 15 minutes.
         </p>
       </header>
 
@@ -161,6 +215,7 @@ export default function RfqCart() {
         {/* Line table */}
         <div className="min-w-0">
           <BomImport />
+          {hydrated && <BulkActions />}
           <div className="overflow-x-auto border border-border">
             <table className="w-full min-w-[660px] border-collapse text-left">
               <thead>
@@ -172,6 +227,7 @@ export default function RfqCart() {
                 </tr>
               </thead>
               <tbody>
+                <DraftRow />
                 {hydrated && items.map((it) => (
                   <tr key={it.partNumber} className={`border-b border-border transition-colors ${flashKey === it.partNumber.toLowerCase() ? "bg-lime-300/30" : ""}`}>
                     <td className="px-4 py-3 align-top">
@@ -191,7 +247,7 @@ export default function RfqCart() {
                       <QtyStepper
                         value={it.qty}
                         onChange={(n) => updateItem(it.partNumber, { qty: n })}
-                        size="sm"
+                        size="md"
                         label={`Quantity for ${it.partNumber}`}
                         decrementLabel={`Decrease quantity of ${it.partNumber}`}
                         incrementLabel={`Increase quantity of ${it.partNumber}`}
@@ -205,9 +261,8 @@ export default function RfqCart() {
                   </tr>
                 ))}
                 {hydrated && items.length === 0 && (
-                  <tr><td colSpan={4} className="px-4 py-10 text-center text-body text-muted">Your cart is empty. Add a part number below, or <Link href="/military-aviation" className="text-accent underline">browse the catalog</Link>.</td></tr>
+                  <tr><td colSpan={4} className="px-4 py-10 text-center text-body text-muted">Your cart is empty. Add a part number above, or <Link href="/military-aviation" className="text-accent underline">browse the catalog</Link>.</td></tr>
                 )}
-                <DraftRow />
               </tbody>
             </table>
           </div>

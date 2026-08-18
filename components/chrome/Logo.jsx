@@ -55,7 +55,7 @@ export default function Logo({ variant = "header", className = "" }) {
   return (
     <Link
       href="/"
-      aria-label={`${site.name} — home`}
+      aria-label={`${site.name} home`}
       className={`group inline-flex flex-none items-center ${v.size} ${className}`}
       style={{ gap: "calc(var(--mark) * 0.21)" }}
     >

@@ -52,7 +52,7 @@ export default function MapBand() {
             id="map-band"
             className="max-w-measure text-balance text-subhead font-medium text-cream-100 sm:text-h3"
           >
-            One facility, Anaheim, California — every order is picked, inspected, and shipped from
+            One facility, Anaheim, California. Every order is picked, inspected, and shipped from
             it.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -4,6 +4,9 @@ node_modules/
 # next.js build output
 .next/
 .next-preview/
+# Per-session dist dirs (NEXT_DIST_DIR — see next.config.mjs): concurrent
+# sessions must not share one .next, or a write from one wedges the others.
+.next-*/
 out/
 build/
 

@@ -14,7 +14,7 @@ export default function InlineRfqSection() {
           <p className="eyebrow text-accent">Instant RFQ</p>
           <h2 id="inline-rfq" className="mt-2 text-h1 font-medium text-ink">Submit a quote and we&apos;ll get back to you shortly.</h2>
           <p className="mt-4 max-w-measure text-body text-muted">
-            Enter a part number to start. We&apos;ll pre-fill the full form so you never retype — and quote within 15 minutes.
+            Enter a part number to start. We&apos;ll pre-fill the full form so you never retype, and quote within 15 minutes.
           </p>
           <div className="mt-8 bg-surface p-5">
             <MiniRfqBar theme="dark" compactLabel="Instant RFQ" />

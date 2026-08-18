@@ -54,17 +54,12 @@ const HEADER_H = 116;
 // stack is the better layout anyway. BOTH numbers are measured, not guessed —
 // the binding constraint is the reading column, which carries a heading, eight
 // rows and a CTA (~420px even with the fluid rhythm at its floor):
-//   height — under ~880px of stage the stack runs out of room. This is driven
-//            almost entirely by the row count: at 8 rows per column 620 was
-//            enough (and a 1366x768 laptop kept the pinned version); at 12 rows
-//            the list alone is ~475px and it needs ~858. Trim the lists and this
-//            can come back down.
-//   width  — under ~1200px the column drops below ~340px, the card heading
-//            wraps to two lines, and it overflows even at MIN_USABLE.
-// Measured at the corner (1200 wide, stage at MIN_USABLE). This was 700 while
-// the header carried a lead paragraph; dropping the lead freed ~72px, which is
-// what lets a 1366x768 laptop keep the pinned version.
-const MIN_USABLE = 880;
+//   height — under ~660px of stage the list clips. Measured with 10 rows and
+//            the compact row rhythm: 652 fits exactly, 634 clips by 8. Row
+//            count is the whole budget — 12 rows needed ~880, which put the
+//            section out of reach of every laptop and silently disabled the
+//            animation. If the lists grow again, re-measure this.
+const MIN_USABLE = 660;
 const MIN_WIDTH = 1200;
 
 // Fraction of each pair's scroll spent at rest before the belt moves. Was 0.65:
@@ -393,7 +388,7 @@ export default function LinkColumns() {
                               whole row stays the hit target. */}
                           <Link
                             href={hrefFor(current, item)}
-                            className="block border-b border-border py-[clamp(0.5rem,1.05vh,1rem)] font-mono text-body-sm text-muted transition-colors duration-fast ease-out hover:text-accent"
+                            className="block border-b border-border py-[clamp(0.3125rem,0.72vh,1rem)] font-mono text-body-sm text-muted transition-colors duration-fast ease-out hover:text-accent"
                           >
                             {item}
                           </Link>
@@ -521,7 +516,7 @@ export default function LinkColumns() {
           gap: 0;
           flex: 1 1 auto;
           min-height: 0;
-          margin-top: clamp(1.25rem, 3vh, 3.5rem);
+          margin-top: clamp(0.875rem, 2.4vh, 3.5rem);
         }
 
         .lc-frame {
@@ -578,7 +573,7 @@ export default function LinkColumns() {
            enough to reach it. */
         .lc-cta {
           margin-top: auto;
-          padding-top: clamp(0.75rem, 2.5vh, 2rem);
+          padding-top: clamp(0.5rem, 1.8vh, 2rem);
         }
 
         /* Row stagger — the list repopulating. Time-driven (the only thing here

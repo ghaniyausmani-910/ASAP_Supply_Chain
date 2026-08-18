@@ -3,7 +3,7 @@ import LookupLanding from "@/components/nsn/LookupLanding";
 
 export const metadata = {
   title: "NIIN Lookup",
-  description: "Decode a National Item Identification Number (NIIN) or browse the code index — every lookup ends in a quote, never a dead end.",
+  description: "Decode a National Item Identification Number (NIIN) or browse the code index. Every lookup ends in a quote, never a dead end.",
 };
 
 export default function Page() {

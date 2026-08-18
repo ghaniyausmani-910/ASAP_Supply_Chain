@@ -103,6 +103,13 @@
   --lh-heading: 1.12;
   --lh-snug:    1.2;
   --lh-body:    1.5;
+  /* Long-form reading only (blog articles). 1.5 is a UI leading: correct for a
+     lede, a card, or a form, where a paragraph is two or three lines and the
+     block should read as one unit. Over a 1,000-word column at --fs-body-lg it
+     sets the lines too close to track comfortably down a 68ch measure. Applied
+     via .prose-article, not raised globally — every band, table and control on
+     the site is tuned to 1.5. */
+  --lh-prose:   1.6;
 
   /* Letter spacing — the signature: tight display, tracked uppercase labels */
   --ls-display: -0.03em;
