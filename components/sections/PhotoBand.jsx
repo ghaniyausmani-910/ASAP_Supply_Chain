@@ -1,4 +1,5 @@
 import Reveal from "@/components/ui/Reveal";
+import VideoFacade from "@/components/sections/VideoFacade";
 
 // Full-bleed photographic band (DESIGN.md §5.4 "full-bleed hero" archetype,
 // reused mid-page). A single decisive photograph running edge to edge, with a
@@ -27,6 +28,14 @@ export default function PhotoBand({
   // Cropping a 3:2 photograph to 21:9 throws away a lot of height, so the band
   // needs to be told where the subject actually is. Defaults to centre.
   objectPosition,
+  // Optional { id, label, start } — turns the band into an ambient video that
+  // rests on its own first frame and plays silently while the pointer is on it,
+  // with no player chrome. The photograph becomes the frame underneath: what
+  // paints first, and what stays if the film cannot start.
+  // See components/sections/VideoFacade.jsx.
+  // A band that carries video should also pass aspect="aspect-[16/9]": YouTube
+  // frames are 16:9, and the default 21:9 strip would letterbox the player.
+  video,
 }) {
   return (
     <Reveal variant="fade" as="section" className="relative bg-[var(--forest-900)]">
@@ -44,6 +53,15 @@ export default function PhotoBand({
           style={objectPosition ? { objectPosition } : undefined}
           className="h-full w-full object-cover"
         />
+
+        {/* Deliberately BEFORE the <figcaption>, not after it: a <figure> is only
+            allowed flow content followed by one figcaption (or the reverse), so
+            appending anything after the caption stops it being the figure's
+            caption. Stacking is done with z-index instead — a z-10 element paints
+            above a later positioned sibling at z-index:auto, so the video layer
+            still sits over both the scrim and the caption, and hit-testing
+            follows that same paint order. */}
+        {video ? <VideoFacade {...video} /> : null}
 
         {caption ? (
           <>
