@@ -3,21 +3,9 @@
   "configurations": [
     {
       "name": "asap-dev",
-      "url": "http://localhost:3111",
-      "port": 3111
-    },
-    {
-      "name": "asap-dev-3117",
-      "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "NEXT_DIST_DIR=.next-3117 npm run dev"],
-      "port": 3117,
-      "autoPort": true
-    },
-    {
-      "name": "asap-dev-auto",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "port": 3000,
+      "port": 3111,
       "autoPort": true
     }
   ]
