@@ -13,24 +13,36 @@
  *      Re-centring on the ink lifted 16px coverage from 1.6% to 10.9% for free.
  *
  *   2. STROKE DILATION — a max-filter on the alpha plane grows the strokes so
- *      they survive the downscale. Radius is per-size; r=3 at tab sizes.
- *      Anything past ~r=6 merges the fins and exhaust into a solid blob.
+ *      they survive the downscale. Radius is per-size — the smaller the target,
+ *      the more growth it needs: r=3 at 32px, r=2 at 48px. Anything past ~r=6
+ *      merges the fins and exhaust into a solid blob.
  *
- *   3. BOX CROP at tab sizes. This is the important one. Even dilated, the full
- *      mark at 16px inverts visually — lime becomes the field and the forest
- *      strokes read as scratches. Cropping to the upper 52%, the crate element,
- *      gives a clean isometric box that is legible at 16px and still
- *      unmistakably this mark. Tab icons (16/32/48) use it; apple-icon at 180px
- *      has room for the whole mark and uses that.
+ *   3. THE WHOLE MARK, at every size. An earlier revision cropped tab sizes to
+ *      the upper 52% — the crate element alone — on the theory that one clean
+ *      isometric box beats a shrunken whole. In the tab it did not read as a
+ *      crop of the mark, it read as a broken image: the crate's cut edge landed
+ *      flush on the plate's bottom border, so the icon looked like artwork that
+ *      had failed to load fully. The full mark is used everywhere now. It is a
+ *      crate on a finned body — the silhouette alone is distinctive, and a
+ *      recognisable-but-small mark beats a bold fragment of one.
  *
- *   4. SILHOUETTE AT 16px. Dilation buys legibility down to about 20px and then
+ *   4. REAL MARGIN. The mark is tall (265x353 of ink, aspect 0.75), so a square
+ *      icon letterboxes it and the long edge sets the scale. At the old 10%
+ *      total margin the top and bottom clearances are 5% each — 0.8px at 16px,
+ *      i.e. touching. 18% total puts ~1.4px of plate above and below, which is
+ *      the difference between "small icon" and "cropped icon". Cost is about 3
+ *      points of ink coverage; worth it.
+ *
+ *   5. SILHOUETTE AT 16px. Dilation buys legibility down to about 20px and then
  *      stops: on a 16px ladder every radius from r=1 to r=5 collapsed into the
  *      same green smudge, because growing the strokes only trades a thin haze
- *      for a fat one — it never recovers structure. Below that floor the crate's
+ *      for a fat one — it never recovers structure. Below that floor the mark's
  *      enclosed regions are flood-filled instead and it is painted as one solid
  *      shape, which reads as a definite object where an outline cannot. 32 and
  *      48 keep the strokes: those are the entries a 2x display picks for the
- *      tab, and at 32 real device pixels the line art resolves cleanly.
+ *      tab, and at 32 real device pixels the line art resolves cleanly — the
+ *      crate, the fins and the exhaust all separate. 48 needs less help than 32,
+ *      so its dilation radius is smaller.
  *
  * A single SVG favicon can do none of this per-size, which is why app/icon.svg
  * was retired — it would render the raw 0.34px strokes at 16px.
@@ -53,7 +65,7 @@ const SRC = path.join(REPO, "public", "images", "Logo.png");
 
 const PLATE = { r: 7, g: 44, b: 44 };      // --forest-900 #072c2c
 const MARK = { r: 208, g: 255, b: 168 };   // --lime-300  #d0ffa8
-const MARGIN = 0.10;                       // share of the long edge, total
+const MARGIN = 0.18;                       // share of the long edge, total — see note 4
 
 /** Separable max-filter on an alpha plane — grows strokes by `r` px. */
 function dilate(a, W, H, r) {
@@ -113,23 +125,13 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 const cw = maxx - minx + 1, ch = maxy - miny + 1;
 console.log(`source ${W}x${H} · ink ${cw}x${ch} at ${minx},${miny}`);
 
-/** Ink bounds of the upper `frac` of the mark — `1` is the whole thing. */
-function bounds(frac) {
-  const h = Math.round(ch * frac);
-  const y0 = miny, y1 = miny + h - 1;
-  let lo = W, hi = 0;
-  for (let y = y0; y <= y1; y++) for (let x = 0; x < W; x++) {
-    if (alpha[y * W + x] > 40) { if (x < lo) lo = x; if (x > hi) hi = x; }
-  }
-  return { left: lo, top: y0, width: hi - lo + 1, height: h };
-}
-
-const BOX = bounds(0.52); // the crate — see note 3 above
+/* Every icon frames the same region: all of the ink. See note 3. */
 const FULL = { left: minx, top: miny, width: cw, height: ch };
-console.log(`box crop ${BOX.width}x${BOX.height} · full ${FULL.width}x${FULL.height}`);
+console.log(`region ${FULL.width}x${FULL.height} · aspect ${(cw / ch).toFixed(2)} · margin ${MARGIN}`);
 
-/* The two ways of painting the mark — see notes 2 and 4. */
-const STROKES = dilate(alpha, W, H, 3);
+/* The ways of painting the mark — see notes 2 and 5. */
+const STROKES_32 = dilate(alpha, W, H, 3);
+const STROKES_48 = dilate(alpha, W, H, 2);
 const SOLID = silhouette(alpha, W, H);
 const LINE = alpha;
 
@@ -179,15 +181,18 @@ async function icon(size, region, plane) {
   return { png, coverage: (100 * lit / (size * size)).toFixed(1) };
 }
 
-/* ── ICO: 16 / 32 / 48, treatment chosen per size — see note 4 ───────────── */
-const ICO_SIZES = [16, 32, 48];
+/* ── ICO: 16 / 32 / 48, treatment chosen per size — see note 5 ───────────── */
+const ICO_TREATMENTS = [
+  { size: 16, plane: SOLID, note: "silhouette " },
+  { size: 32, plane: STROKES_32, note: "strokes r=3" },
+  { size: 48, plane: STROKES_48, note: "strokes r=2" },
+];
+const ICO_SIZES = ICO_TREATMENTS.map((t) => t.size);
 const entries = [];
-for (const size of ICO_SIZES) {
-  const plane = size <= 16 ? SOLID : STROKES;
-  const { png, coverage } = await icon(size, BOX, plane);
+for (const { size, plane, note } of ICO_TREATMENTS) {
+  const { png, coverage } = await icon(size, FULL, plane);
   entries.push(png);
-  const note = plane === SOLID ? "silhouette   " : "strokes r=3  ";
-  console.log(`  ico ${String(size).padStart(3)}px  box crop  ${note}mark covers ${coverage}%`);
+  console.log(`  ico ${String(size).padStart(3)}px  full mark  ${note}  mark covers ${coverage}%`);
 }
 
 /* sharp cannot encode ICO, so the container is assembled directly: a 6-byte
@@ -225,15 +230,15 @@ await writeFile(path.join(REPO, "app", "favicon.ico"), ico);
 console.log(`✓ app/favicon.ico  ${ICO_SIZES.join("/")}  ${(ico.length / 1024).toFixed(1)} KB  (payload sizes verified)`);
 
 /* ── PNG icons Next.js links directly ─────────────────────────────────────
-   icon.png is another tab-context icon, so it takes the box crop too — and it
-   is the silhouette at 48px rather than strokes, because Next links it as a
-   sibling of the .ico and a browser is free to pick it and do its own downscale
-   to 16px. The .ico can pick a treatment per size; this one file cannot, so it
-   takes the one that survives being shrunk. The iOS home-screen icon is only
-   ever viewed large and gets the complete mark in its true line art. */
+   icon.png is another tab-context icon, and it is the silhouette at 48px rather
+   than strokes because Next links it as a sibling of the .ico and a browser is
+   free to pick it and do its own downscale to 16px. The .ico can pick a
+   treatment per size; this one file cannot, so it takes the one that survives
+   being shrunk. The iOS home-screen icon is only ever viewed large and gets the
+   mark in its true line art. */
 const PNGS = [
-  { file: "icon.png", size: 48, region: BOX, plane: SOLID, note: "box crop, silhouette" },
-  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, note: "full mark, line art" },
+  { file: "icon.png", size: 48, region: FULL, plane: SOLID, note: "full mark, silhouette" },
+  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, note: "full mark, line art " },
 ];
 for (const { file, size, region, plane, note } of PNGS) {
   const { png, coverage } = await icon(size, region, plane);
