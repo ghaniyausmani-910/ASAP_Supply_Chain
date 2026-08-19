@@ -5,8 +5,14 @@
 // (invalid rows tinted). XLS/PDF attach for manual handling. Sample-CSV download
 // lowers friction; a parse failure offers an email fallback. Submits via
 // /api/rfq (method=bom).
+//
+// The upload lives in the page's main column but the contact fields render in the
+// RIGHT RAIL, above the reassurance card — a 60-line parts list buried the form
+// below the fold, and nobody scrolls a table looking for a form they can't see.
+// Two columns can't share useState, so the state sits in <BomProvider> wrapping
+// both: <BomUpload> is the main column, <BomSubmitPanel> is the rail.
 
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { Field, Input } from "@/components/ui/Field";
 import QtyStepper from "@/components/ui/QtyStepper";
@@ -14,7 +20,9 @@ import RfqSuccessPanel from "@/components/rfq/RfqSuccessPanel";
 import { isAttachment, parseBom } from "@/lib/bom-parse";
 import { track } from "@/lib/analytics";
 
-export default function BomUpload() {
+const BomContext = createContext(null);
+
+export function BomProvider({ children }) {
   const inputRef = useRef(null);
   const [rows, setRows] = useState(null);
   const [fileName, setFileName] = useState("");
@@ -82,6 +90,20 @@ export default function BomUpload() {
     }
   };
 
+  const value = {
+    inputRef, rows, fileName, attachment, parseError, contact, setContact,
+    errors, submitting, result, onFile, clearFile, update, drop, submit,
+    // Mirrors the `valid` filter in submit() — drives the rail's line count.
+    readyCount: (rows || []).filter((r) => r.partNumber.trim()).length,
+  };
+  return <BomContext.Provider value={value}>{children}</BomContext.Provider>;
+}
+
+export default function BomUpload() {
+  const bom = useContext(BomContext);
+  if (!bom) return null;
+  const { inputRef, rows, fileName, attachment, parseError, result, onFile, clearFile, update, drop } = bom;
+
   if (result) return <RfqSuccessPanel reference={result.reference} method="bom" />;
 
   return (
@@ -90,7 +112,15 @@ export default function BomUpload() {
       <div className="border border-dashed border-border-control bg-surface-raised p-8 text-center">
         <Icon name="upload" size={30} className="mx-auto text-accent" />
         <p className="mx-auto mt-3 text-subhead font-medium text-ink">Upload your parts list or BOM</p>
-        <p className="mx-auto mt-1 text-body-sm text-muted">CSV and TXT are parsed here in your browser. XLS and PDF attach for manual handling.</p>
+        {/* Formats sit in their own chips rather than a muted sentence — the one
+            thing people scan for before hitting Choose file is "will mine work?" */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <span className="eyebrow">Accepted formats</span>
+          <span className="flex items-center gap-2">
+            <span className="border border-border-strong bg-surface px-2.5 py-1 font-mono text-body-sm font-medium text-ink">CSV</span>
+            <span className="border border-border-strong bg-surface px-2.5 py-1 font-mono text-body-sm font-medium text-ink">TXT</span>
+          </span>
+        </div>
         <input ref={inputRef} type="file" accept=".csv,.txt,.xls,.xlsx,.pdf" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button type="button" onClick={() => inputRef.current?.click()} className="btn btn-primary"><Icon name="upload" size={16} /> Choose file</button>
@@ -120,14 +150,14 @@ export default function BomUpload() {
       {attachment && (
         <p className="border border-border bg-surface p-4 text-body-sm text-muted">
           <Icon name="check" size={15} className="mr-1.5 inline text-accent" />
-          {attachment} attached for manual processing. Add your contact details below and submit.
+          {attachment} attached for manual processing. Add your contact details and submit.
         </p>
       )}
 
       {/* Review table */}
       {rows && (
         <div>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h3 className="text-subhead font-medium text-ink">Review {rows.length} line{rows.length === 1 ? "" : "s"}</h3>
             <span className="text-body-sm text-muted">Invalid rows are highlighted. Fix or drop them.</span>
           </div>
@@ -158,24 +188,36 @@ export default function BomUpload() {
           </div>
         </div>
       )}
-
-      {/* Contact + submit */}
-      {(rows || attachment) && (
-        <form onSubmit={submit} noValidate className="grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
-          <Field label="Work Email" htmlFor="bom-email" required error={errors.email}><Input id="bom-email" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} error={errors.email} /></Field>
-          <Field label="Company" htmlFor="bom-company"><Input id="bom-company" value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} /></Field>
-          <label className="flex items-start gap-2 text-body-sm text-muted sm:col-span-2">
-            <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="checkbox mt-0.5" />
-            I agree to the terms and privacy policy.
-          </label>
-          {errors.rows && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.rows}</p>}
-          {errors.consent && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.consent}</p>}
-          {errors.submit && <p className="flex items-center gap-1.5 text-body-sm text-[color:var(--color-required)] sm:col-span-2"><Icon name="close" size={14} /> {errors.submit}</p>}
-          <div className="sm:col-span-2">
-            <button type="submit" disabled={submitting} className="btn btn-primary">{submitting ? "Submitting…" : "Submit BOM as RFQ"} {!submitting && <Icon name="arrow" size={16} />}</button>
-          </div>
-        </form>
-      )}
     </div>
+  );
+}
+
+// Rail half: the contact fields + submit. Renders above the reassurance card so
+// the next step is visible the moment a BOM parses, whatever its length.
+export function BomSubmitPanel() {
+  const bom = useContext(BomContext);
+  if (!bom) return null;
+  const { rows, attachment, contact, setContact, errors, submitting, result, submit, readyCount } = bom;
+  if (result || !(rows || attachment)) return null;
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-4 border border-border-strong bg-surface p-5">
+      <div>
+        <h2 className="text-subhead font-medium text-ink">Where do we send the quote?</h2>
+        <p className="mt-1 text-body-sm text-muted">
+          {readyCount > 0 ? `${readyCount} line${readyCount === 1 ? "" : "s"} ready · quoted within 15 minutes.` : "Quoted within 15 minutes by one account manager."}
+        </p>
+      </div>
+      <Field label="Work Email" htmlFor="bom-email" required error={errors.email}><Input id="bom-email" type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} error={errors.email} /></Field>
+      <Field label="Company" htmlFor="bom-company"><Input id="bom-company" value={contact.company} onChange={(e) => setContact({ ...contact, company: e.target.value })} /></Field>
+      <label className="flex items-start gap-2 text-body-sm text-muted">
+        <input type="checkbox" checked={contact.consent} onChange={(e) => setContact({ ...contact, consent: e.target.checked })} className="checkbox mt-0.5" />
+        I agree to the terms and privacy policy.
+      </label>
+      {errors.rows && <p className="flex items-start gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} className="mt-0.5 shrink-0" /> {errors.rows}</p>}
+      {errors.consent && <p className="flex items-start gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} className="mt-0.5 shrink-0" /> {errors.consent}</p>}
+      {errors.submit && <p className="flex items-start gap-1.5 text-body-sm text-[color:var(--color-required)]"><Icon name="close" size={14} className="mt-0.5 shrink-0" /> {errors.submit}</p>}
+      <button type="submit" disabled={submitting} className="btn btn-primary w-full">{submitting ? "Submitting…" : "Submit BOM as RFQ"} {!submitting && <Icon name="arrow" size={16} />}</button>
+    </form>
   );
 }
