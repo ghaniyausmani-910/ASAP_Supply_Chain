@@ -44,13 +44,32 @@
  *      crate, the fins and the exhaust all separate. 48 needs less help than 32,
  *      so its dilation radius is smaller.
  *
+ *   6. NO PLATE ON TAB ICONS, and that forces the mark colour. The plate used to
+ *      solve contrast for free: lime-300 on forest-900 is 13.2:1 internally, so
+ *      the tile was legible whatever chrome sat behind it. Dropping it makes the
+ *      chrome the background, and the chrome is not one colour — measured
+ *      against #ffffff, #f2f2f2, #dee1e6 (light strips), #35363a, #202124 and
+ *      #000000 (dark strips), no brand green clears 3:1 on all six:
+ *
+ *        lime-300 #d0ffa8   worst 1.01:1   invisible on anything light
+ *        lime-400 #bff08a   worst 1.00:1   same
+ *        forest   #072c2c   worst 1.08:1   invisible on anything dark
+ *        lime-700 #4d7c0f   worst 2.42:1   the best any TOKEN manages
+ *
+ *      Untokenised mid-greens do marginally better (#5c8f14 reaches 2.97:1) and
+ *      are still short of 3:1, so inventing a colour buys half a point of
+ *      contrast at the cost of leaving the palette. lime-700 it is — already the
+ *      documented "only lime usable as text/bar on cream". It clears 3:1 on every
+ *      light strip and on #202124, and dips to 2.42:1 only on Chrome's
+ *      active-tab grey, where the mark is muted but still plainly a shape.
+ *
+ *      If maximum contrast ever matters more than a single file, the fix is two
+ *      icons behind `<link rel="icon" media="(prefers-color-scheme: dark)">` —
+ *      lime-300 for dark chrome, forest for light. Support is uneven, which is
+ *      why it is not the default.
+ *
  * A single SVG favicon can do none of this per-size, which is why app/icon.svg
  * was retired — it would render the raw 0.34px strokes at 16px.
- *
- * Colour is lime on a forest plate. The plate is deliberate: a transparent
- * icon tinted forest would vanish against a dark browser tab strip. Lime on
- * forest is the system's dark-theme accent pairing (13.2:1), so one file is
- * legible in both light and dark browser chrome.
  *
  * Run: node public/brand/build-icons.mjs
  */
@@ -64,7 +83,8 @@ const REPO = path.resolve(HERE, "../..");
 const SRC = path.join(REPO, "public", "images", "Logo.png");
 
 const PLATE = { r: 7, g: 44, b: 44 };      // --forest-900 #072c2c
-const MARK = { r: 208, g: 255, b: 168 };   // --lime-300  #d0ffa8
+const MARK = { r: 208, g: 255, b: 168 };   // --lime-300  #d0ffa8 — on a plate only
+const MARK_BARE = { r: 77, g: 124, b: 15 };// --lime-700  #4d7c0f — unplated, see note 6
 const MARGIN = 0.18;                       // share of the long edge, total — see note 4
 
 /** Separable max-filter on an alpha plane — grows strokes by `r` px. */
@@ -135,16 +155,17 @@ const STROKES_48 = dilate(alpha, W, H, 2);
 const SOLID = silhouette(alpha, W, H);
 const LINE = alpha;
 
-/** One square icon: lime mark on forest plate, letterboxed.
+/** One square icon, letterboxed. `plate` null means leave it transparent, in
+ *  which case `colour` has to carry the contrast on its own — see note 6.
  *
  *  Deliberately TWO sharp passes. Within a single pipeline sharp always applies
  *  extend() AFTER resize() regardless of call order, so padding a square then
  *  resizing in one chain silently yields a non-square image the size of
  *  target+padding. Squaring up must finish before the resize begins. */
-async function icon(size, region, plane) {
+async function icon(size, region, plane, { colour = MARK, plate = PLATE } = {}) {
   const rgba = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) {
-    rgba[i * 4] = MARK.r; rgba[i * 4 + 1] = MARK.g; rgba[i * 4 + 2] = MARK.b; rgba[i * 4 + 3] = plane[i];
+    rgba[i * 4] = colour.r; rgba[i * 4 + 1] = colour.g; rgba[i * 4 + 2] = colour.b; rgba[i * 4 + 3] = plane[i];
   }
   const { width: rw, height: rh } = region;
   const side = Math.round(Math.max(rw, rh) * (1 + MARGIN));
@@ -160,28 +181,31 @@ async function icon(size, region, plane) {
     .png()
     .toBuffer();
 
-  // Pass 2 — scale to target and drop it on the plate.
-  const png = await sharp(square)
-    .resize(size, size)
-    .flatten({ background: PLATE })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
+  // Pass 2 — scale to target, and drop it on the plate only if there is one.
+  let pipeline = sharp(square).resize(size, size);
+  if (plate) pipeline = pipeline.flatten({ background: plate });
+  const png = await pipeline.png({ compressionLevel: 9 }).toBuffer();
 
   const meta = await sharp(png).metadata();
   if (meta.width !== size || meta.height !== size) {
     throw new Error(`icon(${size}) produced ${meta.width}x${meta.height} — expected square ${size}`);
   }
+  if (!plate && !meta.hasAlpha) {
+    throw new Error(`icon(${size}) was asked for a transparent icon but has no alpha channel`);
+  }
 
   const px = await sharp(png).ensureAlpha().raw().toBuffer();
   let lit = 0;
   for (let i = 0; i < px.length; i += 4) {
-    // pixels closer to the mark colour than to the plate
-    if (px[i + 1] > (MARK.g + PLATE.g) / 2) lit++;
+    // Plated: pixels closer to the mark colour than to the plate. Transparent:
+    // there is nothing to compare against, so ink is simply opacity.
+    if (plate ? px[i + 1] > (colour.g + plate.g) / 2 : px[i + 3] > 127) lit++;
   }
   return { png, coverage: (100 * lit / (size * size)).toFixed(1) };
 }
 
 /* ── ICO: 16 / 32 / 48, treatment chosen per size — see note 5 ───────────── */
+const BARE = { colour: MARK_BARE, plate: null };
 const ICO_TREATMENTS = [
   { size: 16, plane: SOLID, note: "silhouette " },
   { size: 32, plane: STROKES_32, note: "strokes r=3" },
@@ -190,9 +214,9 @@ const ICO_TREATMENTS = [
 const ICO_SIZES = ICO_TREATMENTS.map((t) => t.size);
 const entries = [];
 for (const { size, plane, note } of ICO_TREATMENTS) {
-  const { png, coverage } = await icon(size, FULL, plane);
+  const { png, coverage } = await icon(size, FULL, plane, BARE);
   entries.push(png);
-  console.log(`  ico ${String(size).padStart(3)}px  full mark  ${note}  mark covers ${coverage}%`);
+  console.log(`  ico ${String(size).padStart(3)}px  full mark  ${note}  transparent  ink ${coverage}%`);
 }
 
 /* sharp cannot encode ICO, so the container is assembled directly: a 6-byte
@@ -234,14 +258,19 @@ console.log(`✓ app/favicon.ico  ${ICO_SIZES.join("/")}  ${(ico.length / 1024).
    than strokes because Next links it as a sibling of the .ico and a browser is
    free to pick it and do its own downscale to 16px. The .ico can pick a
    treatment per size; this one file cannot, so it takes the one that survives
-   being shrunk. The iOS home-screen icon is only ever viewed large and gets the
-   mark in its true line art. */
+   being shrunk. It goes transparent with the tab icons.
+
+   apple-icon.png KEEPS THE PLATE. iOS does not honour alpha in a home-screen
+   icon — it composites the icon onto black — so a transparent one would not
+   read as "no background", it would read as a black tile, and lime-700 on black
+   is a dingy 4.2:1. It is only ever viewed large on a surface we cannot predict,
+   so it keeps the forest plate and the brighter lime-300 line art. */
 const PNGS = [
-  { file: "icon.png", size: 48, region: FULL, plane: SOLID, note: "full mark, silhouette" },
-  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, note: "full mark, line art " },
+  { file: "icon.png", size: 48, region: FULL, plane: SOLID, opts: BARE, note: "full mark, silhouette, transparent" },
+  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, opts: {}, note: "full mark, line art, forest plate" },
 ];
-for (const { file, size, region, plane, note } of PNGS) {
-  const { png, coverage } = await icon(size, region, plane);
+for (const { file, size, region, plane, opts, note } of PNGS) {
+  const { png, coverage } = await icon(size, region, plane, opts);
   await writeFile(path.join(REPO, "app", file), png);
-  console.log(`✓ app/${file}  ${size}x${size}  ${note}  mark ${coverage}%  ${(png.length / 1024).toFixed(1)} KB`);
+  console.log(`✓ app/${file}  ${size}x${size}  ${note}  ink ${coverage}%  ${(png.length / 1024).toFixed(1)} KB`);
 }
