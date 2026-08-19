@@ -68,6 +68,27 @@
  *      lime-300 for dark chrome, forest for light. Support is uneven, which is
  *      why it is not the default.
  *
+ *   7. LINE ART IS THE CHOSEN LOOK — outlined crate, not a filled blob. Every
+ *      icon uses it EXCEPT the 16px .ico entry, which cannot. Measured at 16px,
+ *      counting pixels above 200 alpha as solid ink and 40-200 as haze:
+ *
+ *        silhouette   61/256 solid   66% of ink is solid   reads as a shape
+ *        strokes r=2   2/256 solid    2% of ink is solid   reads as a smudge
+ *        strokes r=3   2/256 solid    2%
+ *        strokes r=4  10/256 solid   10%
+ *        strokes r=6  29/256 solid   29%   still mostly haze
+ *
+ *      No radius recovers it — growing strokes only trades thin haze for fat
+ *      haze, and past r=4 the enclosed regions start closing up into the
+ *      silhouette anyway. So 16px stays the silhouette; it is the 1x-display
+ *      fallback and the .ico declares an exact 16x16 match, so browsers that do
+ *      size selection take it there and take the line art everywhere else.
+ *
+ *      icon.png is the exception's exception: one 48px file that a browser may
+ *      rescale to 32 or 16 itself, so its strokes are grown to r=4 rather than
+ *      the r=2 used for the .ico's own 48 entry. On a 48->32 ladder r=4 held the
+ *      crate cleanly where r=2 began to thin out.
+ *
  * A single SVG favicon can do none of this per-size, which is why app/icon.svg
  * was retired — it would render the raw 0.34px strokes at 16px.
  *
@@ -152,6 +173,7 @@ console.log(`region ${FULL.width}x${FULL.height} · aspect ${(cw / ch).toFixed(2
 /* The ways of painting the mark — see notes 2 and 5. */
 const STROKES_32 = dilate(alpha, W, H, 3);
 const STROKES_48 = dilate(alpha, W, H, 2);
+const STROKES_RESIZABLE = dilate(alpha, W, H, 4);   // see note 7
 const SOLID = silhouette(alpha, W, H);
 const LINE = alpha;
 
@@ -257,8 +279,9 @@ console.log(`✓ app/favicon.ico  ${ICO_SIZES.join("/")}  ${(ico.length / 1024).
    icon.png is another tab-context icon, and it is the silhouette at 48px rather
    than strokes because Next links it as a sibling of the .ico and a browser is
    free to pick it and do its own downscale to 16px. The .ico can pick a
-   treatment per size; this one file cannot, so it takes the one that survives
-   being shrunk. It goes transparent with the tab icons.
+   treatment per size; this one file cannot, so its strokes are grown further
+   than the .ico's own 48 entry — see note 7. It goes transparent with the tab
+   icons.
 
    apple-icon.png KEEPS THE PLATE. iOS does not honour alpha in a home-screen
    icon — it composites the icon onto black — so a transparent one would not
@@ -266,8 +289,8 @@ console.log(`✓ app/favicon.ico  ${ICO_SIZES.join("/")}  ${(ico.length / 1024).
    is a dingy 4.2:1. It is only ever viewed large on a surface we cannot predict,
    so it keeps the forest plate and the brighter lime-300 line art. */
 const PNGS = [
-  { file: "icon.png", size: 48, region: FULL, plane: SOLID, opts: BARE, note: "full mark, silhouette, transparent" },
-  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, opts: {}, note: "full mark, line art, forest plate" },
+  { file: "icon.png", size: 48, region: FULL, plane: STROKES_RESIZABLE, opts: BARE, note: "full mark, strokes r=4, transparent" },
+  { file: "apple-icon.png", size: 180, region: FULL, plane: LINE, opts: {}, note: "full mark, line art,  forest plate" },
 ];
 for (const { file, size, region, plane, opts, note } of PNGS) {
   const { png, coverage } = await icon(size, region, plane, opts);
