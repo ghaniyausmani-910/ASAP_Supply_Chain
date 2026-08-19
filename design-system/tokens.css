@@ -197,6 +197,17 @@
   --color-surface:       var(--sand-300);    /* raised panels, alt bands */
   --color-surface-raised: var(--white);      /* floating cards, menus */
 
+  /* The FIELD surface — a control's own role, deliberately not
+     --color-surface-raised. Fields used to borrow the floating-menu token, and
+     on dark that token is pine: the same value as a pine panel, so a field on
+     the hero card was pine-on-pine and its 4-sided stroke was the only thing
+     drawing it. Splitting the roles lets menus stay raised while a field
+     recesses (see the dark block).
+     On LIGHT nothing changes: white on cream is ~1.03:1, so here the box is
+     what identifies the control and the fill is only a value change. */
+  --color-field-fill:       var(--white);
+  --color-field-fill-hover: var(--white);
+
   --color-ink:           var(--black);       /* primary text — 19.9:1 on cream ✓ AAA */
   --color-ink-soft:      var(--ink-800);      /* 15.1:1 on cream ✓ AAA */
   --color-muted:         var(--olive-600);   /* secondary text — 5.6:1 on cream, 4.7:1 on sand ✓ AA */
@@ -247,6 +258,19 @@
   --color-surface:       var(--pine-700);
   --color-surface-raised: var(--pine-700);
 
+  /* A field on dark is a slot cut INTO the surface, not another raised plate.
+     The wash is translucent on purpose: one value then recesses relative to
+     whatever it lands on, where any fixed hex would match one dark surface and
+     vanish on the other.
+
+     The fill is the ONLY resting signal — there is no stroke at rest (see
+     globals.css) — so it is pushed as deep as the surface allows: 1.61:1 inside
+     the hero's pine panel. Depth costs nothing legibility-wise here; darkening
+     BUYS text contrast rather than spending it. On this fill cream ink reads
+     ~13.0:1 (8.1:1 on bare pine) and the sage placeholder ~8.4:1 (5.2:1). */
+  --color-field-fill:       rgba(0, 0, 0, 0.40);
+  --color-field-fill-hover: rgba(0, 0, 0, 0.48);
+
   --color-ink:           var(--cream-100);   /* cream text — 14.2:1 on forest ✓ AAA */
   --color-ink-soft:      var(--sage-300);
   --color-muted:         var(--sage-300);     /* body mute — 9.2:1 on forest, 5.2:1 on pine ✓ AA both */
@@ -281,6 +305,38 @@
      the LIGHT ink (black) from <body> and become unreadable on forest. */
   background-color: var(--color-bg);
   color: var(--color-ink);
+}
+
+/* A field always steps AWAY from its surface — but the direction depends on the
+   surface, because forest is already near-black. Inside a pine panel there is
+   room to recess (the default above). Directly on a forest band there is not:
+   darkening forest tops out at 1.44:1 even at full black, so the fields read as
+   bare rules. There the field steps UP instead.
+
+   Measured. Each direction is taken as far as its surface allows while keeping
+   the placeholder — the weakest text in a field — clear of AA:
+
+   | Surface                 | Step | Placeholder | Value   |
+   |-------------------------|------|-------------|---------|
+   | pine panel, recess 0.40 | 1.61 | 8.4:1 ✓     | 13.0:1  |
+   | forest band, lift 0.14  | 1.52 | 6.0:1 ✓     | 9.3:1   |
+   | forest band, recess     | 1.13 | 10.3:1      | 16.0:1  ← invisible fill
+   | pine panel, lift        | 1.21 | 4.3:1 ✗     | 6.7:1   ← fails AA
+
+   Those last two rows are the whole argument. Recessing on a near-black band
+   produces nothing to see; lifting inside a pine panel washes the placeholder
+   below AA. Neither surface can borrow the other's direction.
+
+   It is an opt-in on the BAND rather than the panel because the recess is the
+   safe default everywhere — it only ever buys text contrast — so forgetting the
+   attribute costs a subtle fill, never an accessibility failure. Declare it on a
+   dark section whose fields sit directly on --color-bg. */
+[data-theme="dark"] [data-surface="band"],
+.theme-dark [data-surface="band"],
+[data-theme="dark"][data-surface="band"],
+.theme-dark[data-surface="band"] {
+  --color-field-fill:       rgba(248, 250, 240, 0.14);
+  --color-field-fill-hover: rgba(248, 250, 240, 0.20);
 }
 
 /* ============================================================================
@@ -353,6 +409,10 @@ p { max-width: var(--measure); text-wrap: pretty; }
 @media (prefers-contrast: more) {
   :root       { --color-muted: var(--ink-800); --color-border: var(--color-border-strong); }
   [data-theme="dark"], .theme-dark { --color-muted: var(--cream-100); }
+  /* The dark field's resting stroke comes back here rather than the fill going
+     deeper — see globals.css. Deepening the fill would trade the placeholder's
+     contrast for the control's, which is the wrong direction for someone who
+     just asked for more of both. */
 }
 
 @media (prefers-reduced-motion: reduce) {

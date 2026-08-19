@@ -21,6 +21,9 @@ module.exports = {
         bg: "var(--color-bg)",
         surface: "var(--color-surface)",
         "surface-raised": "var(--color-surface-raised)",
+        // Field surface — a control's own role, not the floating-menu one.
+        // Filled + bottom-rule on dark, white-in-a-box on light (globals.css).
+        "field-fill": "var(--color-field-fill)",
         ink: "var(--color-ink)",
         "ink-soft": "var(--color-ink-soft)",
         muted: "var(--color-muted)",

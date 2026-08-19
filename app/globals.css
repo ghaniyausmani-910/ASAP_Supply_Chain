@@ -410,19 +410,22 @@
     }
   }
 
-  /* Text input / select — square, hairline, control-strength border. */
+  /* Text input / select — square, hairline, control-strength border.
+     On dark the box is dropped for a fill + one bottom rule; see the
+     [data-theme="dark"] block below the focus rules. */
   .field {
     width: 100%;
     min-height: 44px;
     padding: var(--space-3) var(--space-4);
-    background: var(--color-surface-raised);
+    background: var(--color-field-fill);
     color: var(--color-ink);
     border: var(--border-hairline) solid var(--color-border-control);
     border-radius: var(--radius-none);
     font-family: var(--font-sans);
     font-size: var(--fs-body);
     line-height: 1.3;
-    transition: border-color var(--dur-fast) var(--ease-out),
+    transition: background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
       box-shadow var(--dur-fast) var(--ease-out);
   }
   .field::placeholder {
@@ -440,16 +443,42 @@
     border-color: var(--color-required);
     box-shadow: 0 0 0 1px var(--color-required);
   }
+  /* Disabled — a control that can't be operated shouldn't advertise itself as
+     one. Inactive components are exempt from 1.4.3/1.4.11, and the cursor plus
+     the element's own disabled state carry the meaning, not the dimming alone. */
+  .field:disabled,
+  .field[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  /* Autofill — Chrome paints its own near-white background over the control,
+     which on a dark band swapped the field for a pale block and hid the fill
+     entirely. Chrome applies that background through a transition, so a delay
+     it never reaches keeps our own background painted; the text colour has to
+     be forced with it, since Chrome's autofill ink is near-black and would
+     otherwise land on a dark fill. The usual `inset 0 0 0 100px` workaround is
+     not available here: it needs an opaque colour, and the dark fill is a
+     translucent wash by design, plus it would collide with the focus and
+     invalid rules that use box-shadow to draw the rule. */
+  .field:-webkit-autofill,
+  .field:-webkit-autofill:hover,
+  .field:-webkit-autofill:focus,
+  .field-group :is(input, textarea):-webkit-autofill {
+    transition: background-color 600000s 0s;
+    -webkit-text-fill-color: var(--color-ink);
+    caret-color: var(--color-ink);
+  }
   /* A bordered group that holds its own bare controls — search box + icon,
      part-number + qty stepper + submit, filter bar. Same skin as .field; the
      GROUP, not the inner input, owns the focus treatment. */
   .field-group {
     display: flex;
     align-items: center;
-    background: var(--color-surface-raised);
+    background: var(--color-field-fill);
     border: var(--border-hairline) solid var(--color-border-control);
     border-radius: var(--radius-none);
-    transition: border-color var(--dur-fast) var(--ease-out),
+    transition: background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
       box-shadow var(--dur-fast) var(--ease-out);
   }
 
@@ -531,6 +560,95 @@
   .field-group button:focus-visible {
     outline: none;
     box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  /* ==========================================================================
+     DARK FIELDS — a filled slot and nothing else. No box, no resting stroke.
+
+     The skin flips by theme exactly as the accent does (DESIGN.md §3). On cream
+     the box identifies the control: white on cream is ~1.03:1, so the stroke IS
+     the field there and light is left alone. On a dark band the FILL identifies
+     it, and it is pushed as deep as the surface allows (1.61:1 in the hero's
+     pine panel) precisely because nothing else is doing that job at rest.
+
+     Why it was needed: on dark --color-surface-raised is pine, the same value as
+     a pine panel, so the hero card's inputs were pine-on-pine and their 4-sided
+     stroke was the only thing drawing them (see --color-field-fill).
+
+     THE TRADE, stated plainly: a fill alone cannot reach 1.4.11's 3:1 against
+     these surfaces — darkening pine caps at 2.5:1 and forest at 1.44:1, so no
+     borderless fill on this palette can pass. This is a deliberate, authored
+     deviation, and it is bounded rather than blanket:
+       · the stroke returns on hover, on focus (2.4.7/2.4.11 is a separate
+         requirement and is not traded away), and on invalid;
+       · it returns at rest under prefers-contrast: more;
+       · forced-colors restores the full box, since the OS paints backgrounds and
+         the fill can identify nothing there;
+       · every field keeps a persistent visible <label> and a placeholder, so
+         the control is never identified by its own edges alone.
+
+     Both selectors are required — the mini-RFQ bar's <form> carries
+     data-theme="dark" AND .field-group on the same element, so a descendant
+     selector alone would skip it.
+     ========================================================================== */
+  :is([data-theme="dark"], .theme-dark) :is(.field, .field-group),
+  :is(.field, .field-group):is([data-theme="dark"], .theme-dark) {
+    /* Both hairlines are load-bearing while transparent: they hold the
+       border-box height identical to the 4-sided skin, so a .field input still
+       lines up with the fixed-height QtyStepper beside it in the hero panel,
+       and every state that brings the rule back animates COLOUR only — never a
+       border width. A state change here cannot reflow the form or shift a row
+       by a pixel. */
+    border: 0;
+    border-top: var(--border-hairline) solid transparent;
+    border-bottom: var(--border-hairline) solid transparent;
+  }
+
+  /* Hover — the fill deepens and the rule appears. For a pointer user this is
+     where the boundary comes back; both properties are paint-only. */
+  :is([data-theme="dark"], .theme-dark) :is(.field, .field-group):hover:not(:disabled),
+  :is(.field, .field-group):is([data-theme="dark"], .theme-dark):hover {
+    background-color: var(--color-field-fill-hover);
+    border-bottom-color: var(--color-border-control);
+  }
+
+  /* Someone asking for more contrast gets the boundary back at rest. */
+  @media (prefers-contrast: more) {
+    :is([data-theme="dark"], .theme-dark) :is(.field, .field-group),
+    :is(.field, .field-group):is([data-theme="dark"], .theme-dark) {
+      border-bottom-color: var(--color-border-control);
+    }
+  }
+
+  /* Invalid — the rule turns red and doubles. Ordered before focus so focus
+     still says "you are here" while the field is being corrected, and after
+     hover so a hovered invalid field stays red. The message keeps its icon and
+     text, so colour is reinforcement, never the signal (1.4.1). */
+  :is([data-theme="dark"], .theme-dark) .field[aria-invalid="true"],
+  .field[aria-invalid="true"]:is([data-theme="dark"], .theme-dark) {
+    border-bottom-color: var(--color-required);
+    box-shadow: 0 1px 0 0 var(--color-required);
+  }
+
+  /* Focus — one edge, teal, doubled to 2px. A full ring here would redraw the
+     box this skin exists to remove. */
+  :is([data-theme="dark"], .theme-dark)
+    :is(.field:focus, .field:focus-within, .field-group:focus-within),
+  :is(.field:focus, .field:focus-within, .field-group:focus-within):is(
+      [data-theme="dark"],
+      .theme-dark
+    ) {
+    border-bottom-color: var(--color-focus-border);
+    box-shadow: 0 1px 0 0 var(--color-focus-border);
+  }
+
+  /* Windows High Contrast: the OS paints backgrounds, so a fill can no longer
+     identify the control — give the box back. */
+  @media (forced-colors: active) {
+    :is([data-theme="dark"], .theme-dark) :is(.field, .field-group),
+    :is(.field, .field-group):is([data-theme="dark"], .theme-dark) {
+      border: var(--border-hairline) solid ButtonBorder;
+    }
   }
 
   /* Footer list link — sage at rest, cream on hover, so the column heading

@@ -28,7 +28,15 @@ export default function Page() {
     <>
       <Breadcrumbs items={data.breadcrumb} />
 
-      <section data-theme="dark" className="bg-bg pb-section pt-[clamp(2rem,4vw,3.25rem)]">
+      {/* data-surface="band": the AOG form's fields sit directly on forest, not
+          on a pine panel, so their fill lifts off the surface instead of
+          recessing into it — forest is too near-black to recess into. See the
+          measured table beside --color-field-fill in tokens.css. */}
+      <section
+        data-theme="dark"
+        data-surface="band"
+        className="bg-bg pb-section pt-[clamp(2rem,4vw,3.25rem)]"
+      >
         <div className="container-max">
           {/* Asymmetric, and the narrower column holds the form — the reverse
               of the usual hero, where the content column is the wide one. The
