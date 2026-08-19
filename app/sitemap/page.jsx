@@ -4,7 +4,7 @@ import InnerPage, { PageIntro } from "@/components/templates/InnerPage";
 export const metadata = { title: "Sitemap", description: "Every section of ASAP Supply Chain in one place." };
 
 const GROUPS = [
-  { title: "Company", links: [["Home", "/"], ["About ASAP", "/about-us"], ["Blog", "/blog"], ["Contact Us", "/contact-us"]] },
+  { title: "Company", links: [["Home", "/"], ["About ASAP", "/about-us"], ["Quality", "/quality"], ["Blog", "/blog"], ["Contact Us", "/contact-us"]] },
   { title: "Convert", links: [["Instant RFQ", "/instant-rfq"], ["AOG Services", "/aog"], ["Request a Quote", "/rfq/search"], ["RFQ Cart", "/cart"], ["Search", "/search?q=connector"]] },
   { title: "Aviation", links: [["Manufacturers", "/aviation/manufacturer"], ["Part Types", "/aviation/part-type"], ["Bearings", "/aviation/bearings"], ["Fasteners", "/aviation/fasteners"], ["AS Standard Parts", "/aviation/as-standard-parts"], ["BAC Standard Parts", "/aviation/bac-standard-parts"], ["MS Standard Parts", "/aviation/ms-standard-parts"], ["NAS Standard Parts", "/aviation/nas-standard-parts"]] },
   { title: "Connector", links: [["Manufacturers", "/connector/manufacturer"], ["Part Types", "/connector/part-type"]] },

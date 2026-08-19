@@ -369,6 +369,180 @@
     }
   }
 
+  /* Quality → "Quality:" (app/quality/page.jsx).
+
+     A hover accordion: seven commitments, one open at a time, beside one
+     full-height photograph that changes with whichever row is open.
+
+     NO JAVASCRIPT ANYWHERE IN IT. The state is :hover / :focus-visible resolved
+     through :has(), so it works with scripts blocked — PRODUCT.md §5 lists that
+     as a real condition for this audience — and costs no hydration. Two
+     consequences worth knowing:
+
+     1. CSS cannot remember which frame was showing a moment ago, so the panel
+        cross-fades instead of doing About's directional wipe. That wipe needs an
+        "under" frame to uncover, which means state. The fade runs at --dur so the
+        overlap is too brief to read as a double exposure, and the panel sits on
+        forest so the seam is never bright.
+     2. The rows carry tabindex="0" so a keyboard can open them. Seven tab stops
+        is a real cost, taken because here the stop DOES something — it reveals
+        the body — unlike the About rows, which lead nowhere and stay unfocusable.
+        opacity:0 does not remove anything from the accessibility tree, so a
+        screen reader reads all seven bodies whatever is open; :focus-visible is
+        what covers sighted keyboard users.
+
+     HEIGHTS ARE DERIVED, NOT PICKED. Six collapsed rows at 5rem (480px) plus a
+     140px open row is the 620px stage. Both numbers come from measurement:
+
+       collapsed  26px label + 48px padding = 74px, so 5rem (80px) is the floor.
+       open       26px label + 10px gap + a TWO-line body (48px) + 48px padding
+                  = 132px, so 140px.
+
+     The open row is sized for two lines even though the copy holds one line from
+     ~1257px up, because below that the longest claim wraps — and an open row cut
+     to the one-line height would clip it, since the row is overflow:hidden. An
+     earlier pass used a 700px stage, which left the open row 70px of dead space
+     at desktop widths; that is the visible symptom to check if these change.
+
+     The height MUST come from flex-basis, not content: a collapsed row still lays
+     its body out (opacity:0 leaves the box intact, which is what keeps it in the
+     accessibility tree), so `flex-basis: auto` would size every row to
+     label-plus-body and overflow the stage, dragging the panel with it.
+     min-height:0 lets overflow:hidden do the clipping instead.
+
+     Specificity is load-bearing. The ":has() turns everything off" rules are more
+     specific than a bare .commit-row:hover, so every "turn this one on" rule is
+     scoped through the same :has() prefix to outrank them. Reordering or
+     un-nesting these will silently break the accordion.
+
+     Below lg none of this applies: no fixed height, every row open, and each row
+     carries its own photograph in flow, so nothing is pointer-gated. */
+  @media (min-width: 1024px) {
+    .commit-stage {
+      height: 620px;
+    }
+
+    .commit-list {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* Both columns pinned to the stage rather than left to stretch, so the
+       photograph is exactly as tall as the list next to it. */
+    .commit-panel {
+      height: 100%;
+    }
+
+    .commit-row {
+      flex: 0 0 5rem;
+      min-height: 0;
+      overflow: hidden;
+      transition: flex-grow var(--dur-slow) var(--ease-out);
+    }
+    .commit-body {
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease-out);
+    }
+
+    /* At rest the first row is open, so the section never reads as seven closed
+       rows waiting to be poked. */
+    .commit-row:first-child {
+      flex-grow: 1;
+    }
+    .commit-row:first-child .commit-body {
+      opacity: 1;
+    }
+
+    /* As soon as any row is engaged, the first-child default gives way. */
+    .commit-list:has(.commit-row:is(:hover, :focus-visible)) .commit-row {
+      flex-grow: 0;
+    }
+    .commit-list:has(.commit-row:is(:hover, :focus-visible)) .commit-body {
+      opacity: 0;
+    }
+    .commit-list:has(.commit-row:is(:hover, :focus-visible))
+      .commit-row:is(:hover, :focus-visible) {
+      flex-grow: 1;
+    }
+    .commit-list:has(.commit-row:is(:hover, :focus-visible))
+      .commit-row:is(:hover, :focus-visible)
+      .commit-body {
+      opacity: 1;
+    }
+  }
+
+  /* The panel frames. Stacked, one drawn at a time; the <picture> wrappers are
+     display:contents, so the index lives on the picture, not the img. */
+  .commit-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease-out);
+  }
+  .commit-panel > picture:first-child > .commit-frame {
+    opacity: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .commit-stage:has(.commit-row:is(:hover, :focus-visible)) .commit-frame {
+      opacity: 0;
+    }
+    .commit-stage:has(.commit-row:nth-child(1):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(1)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(2):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(2)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(3):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(3)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(4):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(4)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(5):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(5)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(6):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(6)
+      > .commit-frame {
+      opacity: 1;
+    }
+    .commit-stage:has(.commit-row:nth-child(7):is(:hover, :focus-visible))
+      .commit-panel
+      > picture:nth-child(7)
+      > .commit-frame {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .commit-row,
+    .commit-body,
+    .commit-frame {
+      transition: none;
+    }
+  }
+
   /* About → "Leadership" (components/about/Leadership.jsx).
      One accent hairline sits on the top edge of each cell and draws in from the
      left as the cell arrives — the data-viz bar motif (DESIGN.md §6), and the
