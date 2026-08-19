@@ -89,6 +89,18 @@
  *      the r=2 used for the .ico's own 48 entry. On a 48->32 ladder r=4 held the
  *      crate cleanly where r=2 began to thin out.
  *
+ *   8. ENTRY ORDER IS LARGEST-FIRST, and it is load-bearing. Next writes the
+ *      `sizes` attribute on <link rel="icon"> from the .ico's FIRST directory
+ *      entry, not from all of them. Emitted ascending, the page declared
+ *      `sizes="16x16"` for a container that also held 32 and 48 — so a browser
+ *      doing size selection had nothing better advertised, took the file as a
+ *      16px icon, and rendered the one entry that is deliberately NOT the line
+ *      art. The tab showed the filled silhouette on hi-dpi screens that had the
+ *      pixels for the outline. Emitting 48 first makes the declaration
+ *      `sizes="48x48"`, the outline becomes what browsers reach for, and the
+ *      16px silhouette stays in the container for displays that genuinely ask
+ *      for 16. Ascending order is only a convention; nothing parses it as one.
+ *
  * A single SVG favicon can do none of this per-size, which is why app/icon.svg
  * was retired — it would render the raw 0.34px strokes at 16px.
  *
@@ -226,12 +238,12 @@ async function icon(size, region, plane, { colour = MARK, plate = PLATE } = {}) 
   return { png, coverage: (100 * lit / (size * size)).toFixed(1) };
 }
 
-/* ── ICO: 16 / 32 / 48, treatment chosen per size — see note 5 ───────────── */
+/* ── ICO: 48 / 32 / 16, treatment chosen per size — see notes 5 and 8 ─────── */
 const BARE = { colour: MARK_BARE, plate: null };
 const ICO_TREATMENTS = [
-  { size: 16, plane: SOLID, note: "silhouette " },
-  { size: 32, plane: STROKES_32, note: "strokes r=3" },
   { size: 48, plane: STROKES_48, note: "strokes r=2" },
+  { size: 32, plane: STROKES_32, note: "strokes r=3" },
+  { size: 16, plane: SOLID, note: "silhouette " },
 ];
 const ICO_SIZES = ICO_TREATMENTS.map((t) => t.size);
 const entries = [];
